@@ -16,6 +16,14 @@
   remove them. Ingredients come later with the shopping-list feature.
 - Q: Which week does the plan cover? → A: Real calendar weeks with dates. The planner opens
   on the current week, and the user can move to previous and next weeks.
+- Q: When a recipe is removed, what happens to past weeks where it was cooked? → A: Past
+  days keep the recipe's name; today and future days that used it become unplanned; the
+  recipe no longer appears when picking dinners.
+- Q: Which screen sizes must the planner work well on? → A: Laptop and phone. On a laptop
+  all seven days fit on one screen; on a phone the days stack and scroll vertically, with
+  nothing cut off and no sideways scrolling.
+- Q: About how many recipes will the household keep? → A: Up to a few hundred. When picking
+  a dinner, the user can type part of a name to narrow the list.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -134,19 +142,27 @@ show the new name; remove a planned recipe and confirm what happens to those day
 
 1. **Given** "Chili" is planned on Monday, **When** the user renames it to "Chilli",
    **Then** Monday and every other day that uses it show "Chilli".
-2. **Given** a recipe is planned on two days, **When** the user removes it, **Then** they
-   are first told that it is planned on two days and asked to confirm.
-3. **Given** the user confirms removing a planned recipe, **Then** the recipe leaves the
-   list and the days that used it are shown as having no dinner planned.
+2. **Given** a recipe is planned on two upcoming days, **When** the user removes it,
+   **Then** they are first told that it is planned on two upcoming days and asked to
+   confirm.
+3. **Given** the user confirms removing a planned recipe, **Then** the recipe no longer
+   appears when picking dinners, and today and future days that used it are shown as
+   having no dinner planned.
+4. **Given** a removed recipe was the dinner on a day before today, **When** the user views
+   that past week, **Then** that day still shows the recipe's name.
 
 ---
 
 ### Edge Cases
 
 - No recipes exist yet: the week is still shown, and the user is shown how to add a recipe.
+- Typing text that matches no recipe while choosing a dinner: the user is told nothing
+  matches, and the day's current dinner is unchanged.
 - A recipe name that is empty or only spaces: it is not accepted, and the user is told why.
 - A recipe name that matches an existing one (ignoring upper/lower case and surrounding
   spaces): it is not accepted, and the user is told the recipe already exists.
+- A new recipe is given the same name as a removed one: this is allowed; past days keep
+  showing the removed recipe, and the new one is offered for planning.
 - The same recipe is picked for more than one day, or in more than one week: this is allowed.
 - A very long recipe name: it stays readable in the week view and does not hide other days.
 - The week changes while the planner is open (e.g. past midnight on Sunday): the week
@@ -167,7 +183,8 @@ show the new name; remove a planned recipe and confirm what happens to those day
 - **FR-003**: Recipe names MUST NOT be empty, and MUST be unique, ignoring upper/lower case
   and surrounding spaces.
 - **FR-004**: Users MUST be able to choose one recipe from their recipe list as the dinner
-  for any day.
+  for any day. While choosing, users MUST be able to type part of a recipe name to narrow
+  the list to recipes whose names contain that text, ignoring upper/lower case.
 - **FR-005**: Users MUST be able to replace a day's dinner with a different recipe.
 - **FR-006**: Users MUST be able to clear a day's dinner.
 - **FR-007**: The same recipe MAY be chosen for more than one day and in more than one week.
@@ -179,9 +196,10 @@ show the new name; remove a planned recipe and confirm what happens to those day
   it is the current week.
 - **FR-011**: Users MUST be able to rename a recipe. Every day that uses it MUST then show
   the new name.
-- **FR-012**: Users MUST be able to remove a recipe. If it is planned on any days, the user
-  MUST be told how many and asked to confirm; on confirming, those days MUST become
-  unplanned.
+- **FR-012**: Users MUST be able to remove a recipe. If it is planned on today or any later
+  day, the user MUST be told how many such days and asked to confirm. On removal, the
+  recipe MUST no longer be offered when picking dinners; today and later days that used it
+  MUST become unplanned; days before today MUST keep showing its name.
 - **FR-013**: Every change to recipes or plans MUST be saved on the device automatically,
   without a separate save step.
 - **FR-014**: When the user returns in the same browser on the same device, the planner
@@ -196,11 +214,16 @@ show the new name; remove a planned recipe and confirm what happens to those day
   showing the current plan.
 - **FR-019**: All actions in this feature MUST be possible using only a keyboard, with
   visible focus, and every input MUST have a visible label.
+- **FR-020**: The planner MUST be usable on laptop screens and on phone screens (down to
+  about 360 pixels wide). On a phone, days MAY be stacked and scrolled vertically, but no
+  content may be cut off and no sideways scrolling may be needed.
 
 ### Key Entities
 
 - **Recipe**: Something the household cooks for dinner. Has a name, unique within the
-  household's recipe list. Ingredients and other details are out of scope for now.
+  household's recipe list. Ingredients and other details are out of scope for now. A
+  removed recipe is no longer offered for planning but is kept so past days can still show
+  its name.
 - **Week Plan**: The dinners planned for one calendar week, Monday to Sunday, identified
   by the date of its Monday. Weeks with nothing planned need not be kept.
 - **Day Slot**: One dated day in a week plan. Holds either one recipe from the list, or
@@ -221,6 +244,10 @@ show the new name; remove a planned recipe and confirm what happens to those day
   network disconnected.
 - **SC-006**: Every acceptance scenario in User Stories 1–5 can be completed using a
   keyboard only.
+- **SC-007**: On a phone screen about 360 pixels wide, every acceptance scenario in User
+  Stories 1–5 can be completed with no content cut off and no sideways scrolling.
+- **SC-008**: With 300 recipes in the list, a user can find and pick a known recipe for a
+  day in under 10 seconds.
 
 ## Assumptions
 
@@ -228,6 +255,7 @@ show the new name; remove a planned recipe and confirm what happens to those day
 - The plan lives on one device and browser; syncing between devices is out of scope.
 - Only dinner is planned; breakfast, lunch and snacks are out of scope.
 - One dinner (one recipe) per day.
+- A household keeps up to a few hundred recipes (300 is used as the test size).
 - Weeks run Monday to Sunday, and "today" is taken from the device's own date.
 - Recipes have only a name in this feature; ingredients, shopping lists, ingredient totals
   and unit conversion are out of scope and belong to a later feature.
