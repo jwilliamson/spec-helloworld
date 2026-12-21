@@ -1,17 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: (unversioned template) → 1.0.0
-- Modified principles (template placeholder → new title):
-  - [PRINCIPLE_1_NAME] → I. Strict TypeScript Everywhere
-  - [PRINCIPLE_2_NAME] → II. Browser-Only, Offline-First
-  - [PRINCIPLE_3_NAME] → III. Test-First Business Logic (NON-NEGOTIABLE)
-  - [PRINCIPLE_4_NAME] → IV. Simplicity and Justified Dependencies
-  - [PRINCIPLE_5_NAME] → V. Keyboard-Accessible, Labelled UI
-- Added sections: Technology Constraints, Development Workflow & Quality Gates, Governance
-- Removed sections: none
-- Deferred TODOs: none
--->
-
 # Meal Planner Constitution
 
 A meal planner web app for a single household.
