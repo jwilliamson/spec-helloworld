@@ -1,0 +1,117 @@
+# Research: Weekly Dinner Plan
+
+**Feature**: [spec.md](./spec.md) | **Plan**: [plan.md](./plan.md) | **Date**: 2026-12-21
+
+Each entry resolves an open technical question from the plan's Technical Context. The
+stack itself (TypeScript strict, React + Vite, localStorage, Vitest) is fixed by the
+constitution, so it is not re-decided here.
+
+## R1. Working offline after the browser is closed and reopened
+
+- **Decision**: A small hand-written service worker (`public/sw.js`, about 40 lines) that
+  caches same-origin GET responses as they are loaded and serves them from the cache when
+  the network fails ("network first, fall back to cache"). It is registered only in
+  production builds.
+- **Rationale**: localStorage keeps the *data* offline, but FR-015 and User Story 2 also
+  need the *app itself* to load with no network after the browser is reopened. A browser
+  only does that with a service worker. Caching responses as they arrive handles Vite's
+  hashed file names without needing a build-time file list.
+- **Alternatives considered**:
+  - `vite-plugin-pwa` (Workbox): full featured, but adds a large dependency tree for
+    something a few lines do; rejected under Principle IV.
+  - No service worker: the data survives, but the page cannot load offline after a
+    reopen; fails FR-015.
+  - Opening the built `index.html` from disk: module scripts do not load over `file://`.
+
+## R2. Dates and calendar weeks without a date library
+
+- **Decision**: Plain `Date` plus a small `logic/dates.ts` module. Days are stored as local
+  calendar-date strings `YYYY-MM-DD`. A week is identified by its Monday's date. Day
+  arithmetic uses `new Date(year, month, day + n)` (calendar fields), never adding
+  milliseconds. "Today" is passed in as a parameter so tests can fix it.
+- **Rationale**: The needs are small (find Monday, step ±7 days, list seven dates, format a
+  label). Using calendar fields avoids daylight-saving bugs, where a "day" is 23 or 25
+  hours. Injecting "today" makes every rule testable first (Principle III).
+- **Alternatives considered**: `date-fns` or `dayjs`: reliable, but unnecessary for four
+  functions; rejected under Principle IV. `Temporal`: not yet available in all target
+  browsers without a polyfill.
+
+## R3. Picking a recipe from a list of up to a few hundred, by keyboard and on a phone
+
+- **Decision**: Each day has a "Choose dinner" button that opens a native `<dialog>`
+  (`showModal()`). The dialog holds a labelled text input ("Filter recipes") and a list of
+  matching recipes as buttons. Typing narrows the list (case-insensitive "contains" match,
+  FR-004); Tab and Enter pick a recipe; Escape closes without changes. The dialog also has
+  "Clear this day" and "Cancel" buttons.
+- **Rationale**: The native dialog gives focus trapping, Escape-to-close and returning focus
+  for free, and works the same on laptop and phone (FR-019, FR-020). A filter input plus a
+  list of real buttons is simple to make fully keyboard accessible.
+- **Alternatives considered**:
+  - `<select>`: no type-to-filter for hundreds of items; poor on phones.
+  - `<input list>` + `<datalist>`: matching and keyboard behaviour differ between
+    browsers, and it allows typing names that are not recipes.
+  - A full ARIA combobox: matches the brief but needs careful active-descendant handling;
+    more code and more ways to get accessibility wrong.
+  - A component library (e.g. Headless UI, Radix): a dependency for one widget; rejected
+    under Principle IV.
+
+## R4. Saved data format, versioning and damaged data
+
+- **Decision**: One localStorage key, `mealPlanner`, holding a JSON document with
+  `schemaVersion: 1`, the recipe list, and the planned dinners as a map from date to recipe
+  id. A hand-written validator in `storage/schema.ts` turns the parsed `unknown` into typed
+  data or reports it invalid. If the saved value is invalid, the app copies the raw text to
+  `mealPlanner.corrupt-<timestamp>`, starts empty, and shows the "could not be loaded"
+  message (FR-017).
+- **Rationale**: A single document keeps saving atomic (one `setItem` call) so recipes and
+  plans never disagree. The version field lets later features (ingredients) migrate data
+  (Constitution Principle II). Keeping a copy of damaged data means it is not silently lost
+  on the next save.
+- **Alternatives considered**:
+  - One key per week: smaller writes, but saving a removal touches many keys and can fail
+    half way.
+  - IndexedDB: built for much larger data; its async API adds complexity for a few KB.
+  - `zod` for validation: good, but a dependency for one small shape; rejected under
+    Principle IV. It can be revisited when the data grows.
+
+## R5. Saving, failed saves, and two open tabs
+
+- **Decision**: Every change produces a new state value. The app writes the whole document
+  after each change inside `try/catch`. On failure (quota or blocked storage) the in-memory
+  state is kept and a message is shown in an `aria-live` status region (FR-018). The app
+  listens for the browser's `storage` event and reloads state when another tab saves.
+- **Rationale**: Saving the whole document is simple and fast at this size (300 recipes and
+  a few years of dinners are well under 100 KB). The `storage` event gives "most recent
+  change wins" and keeps both tabs showing the latest data (spec edge case).
+- **Alternatives considered**: Debounced saves: not needed at this size, and risk losing
+  the last change. Merging changes between tabs: more complex than a single household needs.
+
+## R6. Size of the data
+
+- **Decision**: No extra limits beyond the browser's own. Estimated: 300 recipes × ~80
+  bytes plus 365 dinners/year × ~60 bytes ≈ 45 KB per year, well within the usual ~5 MB
+  localStorage allowance for many years.
+- **Rationale**: Confirms the single-document approach (R4) and that no clean-up of old
+  weeks is needed (spec Assumptions).
+
+## R7. Testing
+
+- **Decision**: Vitest in its default Node environment, for `src/logic/` and `src/storage/`.
+  The storage module takes a `Storage`-like object as a parameter, so tests pass a simple
+  in-memory fake and no browser emulation (jsdom) is needed. UI behaviour is checked by
+  the manual keyboard, phone-width and offline walkthroughs in [quickstart.md](./quickstart.md).
+- **Rationale**: The constitution requires test-first for business logic, and keeps UI
+  components thin, so the rules that can break are all in plain modules. Leaving out
+  React Testing Library and jsdom avoids two dependencies for this first feature.
+- **Alternatives considered**: React Testing Library + jsdom for component tests: useful
+  later as the UI grows; add them, with a stated reason, if UI regressions appear.
+  Playwright end-to-end tests: strong for the offline and phone checks, but a heavy
+  dependency for a first feature.
+
+## R8. Tooling kept out
+
+- **Decision**: No linter, formatter, CSS framework, router or state library in this
+  feature. `tsc --noEmit` (strict) and Vitest are the quality gates. Styling is one plain
+  CSS file using CSS grid (seven columns on wide screens, one column below ~700px).
+- **Rationale**: Principle IV. A single screen does not need routing; React state plus a
+  small reducer is enough to manage the data.
