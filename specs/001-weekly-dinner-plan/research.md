@@ -23,18 +23,36 @@ constitution, so it is not re-decided here.
     reopen; fails FR-015.
   - Opening the built `index.html` from disk: module scripts do not load over `file://`.
 
-## R2. Dates and calendar weeks without a date library
+## R2. Dates and calendar weeks with date-fns
 
-- **Decision**: Plain `Date` plus a small `logic/dates.ts` module. Days are stored as local
-  calendar-date strings `YYYY-MM-DD`. A week is identified by its Monday's date. Day
-  arithmetic uses `new Date(year, month, day + n)` (calendar fields), never adding
-  milliseconds. "Today" is passed in as a parameter so tests can fix it.
-- **Rationale**: The needs are small (find Monday, step ±7 days, list seven dates, format a
-  label). Using calendar fields avoids daylight-saving bugs, where a "day" is 23 or 25
-  hours. Injecting "today" makes every rule testable first (Principle III).
-- **Alternatives considered**: `date-fns` or `dayjs`: reliable, but unnecessary for four
-  functions; rejected under Principle IV. `Temporal`: not yet available in all target
-  browsers without a polyfill.
+*Revised 2026-12-21 at the user's request: the first draft used hand-written date code; the
+user chose a date library so later features can build on it.*
+
+- **Decision**: Use `date-fns` (current major version), called only from
+  `src/logic/dates.ts`. Days are still stored as local calendar-date strings `YYYY-MM-DD`,
+  and a week is still identified by its Monday's date. `dates.ts` converts with `parseISO`
+  (which reads a date-only string as local midnight) and `format(date, "yyyy-MM-dd")`, and
+  uses `startOfWeek(…, { weekStartsOn: 1 })`, `addWeeks`, `addDays`, `isSameWeek` and
+  `format` for labels. "Today" is passed in as a parameter so tests can fix it.
+- **Rationale**: The first feature needs little (find Monday, step ±7 days, list seven
+  dates, format a label), but later features are likely to need more: shopping by date
+  range, "last cooked N days ago", repeating plans, other display formats or locales.
+  date-fns covers those, handles daylight-saving changes and month/year boundaries
+  correctly, works on the built-in `Date` type, ships its own TypeScript types, and lets
+  the build include only the functions used. Keeping every call inside `dates.ts` means
+  the rest of the app never depends on the library directly, so it can be replaced in one
+  place (for example by `Temporal` once all browsers support it).
+- **Principle IV reason**: chosen for planned expansion of date features, at the user's
+  request, over a few lines of own code.
+- **Alternatives considered**:
+  - Hand-written functions on `Date` (the first draft): enough for this feature, but each
+    later date need would be more hand-written code to test and maintain.
+  - `dayjs`: small, but uses its own wrapper object and needs plugins for ISO weeks and
+    more formats.
+  - `luxon`: strong time zone support, but larger and uses its own `DateTime` type
+    throughout.
+  - `Temporal` (with polyfill): the future standard, but the polyfill is large and not yet
+    needed in all target browsers.
 
 ## R3. Picking a recipe from a list of up to a few hundred, by keyboard and on a phone
 

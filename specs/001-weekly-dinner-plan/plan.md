@@ -22,8 +22,8 @@ native `<dialog>` with a filter box. See [research.md](./research.md) for each d
 
 **Language/Version**: TypeScript 5.x, `"strict": true`; Node.js 22+ for tooling
 
-**Primary Dependencies**: React 19 and React DOM; Vite (build/dev server) with
-`@vitejs/plugin-react`. Full list and reasons under [Dependencies](#dependencies).
+**Primary Dependencies**: React 19 and React DOM; date-fns for dates; Vite (build/dev
+server) with `@vitejs/plugin-react`. Full list and reasons under [Dependencies](#dependencies).
 
 **Storage**: Browser localStorage, one key holding a versioned JSON document
 ([contracts/storage-format.md](./contracts/storage-format.md))
@@ -56,13 +56,14 @@ Principle IV requires a reason for each. This is the complete list.
 | Package | Kind | Reason |
 |---------|------|--------|
 | `react`, `react-dom` | runtime | UI framework required by the constitution. |
+| `date-fns` | runtime | Calendar-week maths and date labels, chosen so later features can build on it; used only inside `src/logic/dates.ts` (research R2). |
 | `vite` | dev | Build tool and dev server required by the constitution. |
 | `@vitejs/plugin-react` | dev | Vite's official React integration: keeps app state while editing (Fast Refresh). |
 | `typescript` | dev | Strict type checking, the `tsc --noEmit` gate (Principle I). |
 | `@types/react`, `@types/react-dom` | dev | Types for React under strict mode. |
 | `vitest` | dev | Test runner required by the constitution (Principle III). |
 
-Deliberately not added: date library, validation library, component or CSS library,
+Deliberately not added: validation library, component or CSS library,
 router, state library, PWA plugin, linter, React Testing Library, jsdom, Playwright
 (reasons in research R1–R4, R7, R8).
 
@@ -75,7 +76,7 @@ router, state library, PWA plugin, linter, React Testing Library, jsdom, Playwri
 | I. Strict TypeScript | All code TS with `strict: true`; saved data validated from `unknown` into typed data at load; `tsc --noEmit` is a gate | Pass | Pass: `parseSavedData(raw: unknown)` in [logic-api.md](./contracts/logic-api.md); `typecheck` script in [quickstart.md](./quickstart.md) |
 | II. Browser-only, offline-first | No backend; data only in localStorage; never sent anywhere; works offline; saved data versioned | Pass | Pass: no network code; service worker for offline loading (R1); `schemaVersion: 1` plus migration rule ([storage-format.md](./contracts/storage-format.md)) |
 | III. Test-first business logic | Rules in plain TS modules without React/DOM/storage; Vitest tests first; thin UI | Pass | Pass: dates, recipes and plan modules are pure; storage module takes a `Storage` object so it can be tested with a fake; tasks will put tests before code |
-| IV. Simplicity, justified dependencies | Each dependency has a reason; no speculative abstractions | Pass | Pass: 2 runtime + 6 dev packages, each justified above; hand-written service worker and validator instead of libraries |
+| IV. Simplicity, justified dependencies | Each dependency has a reason; no speculative abstractions | Pass | Pass: 3 runtime + 6 dev packages, each justified above (date-fns added for future date features, R2); hand-written service worker and validator instead of libraries |
 | V. Keyboard-accessible, labelled UI | Keyboard-only use, visible focus, every field labelled, native elements | Pass | Pass: native `<dialog>`, `<button>`, `<input>` with visible `<label>`s; focus rules in [ui.md](./contracts/ui.md) |
 | Technology Constraints | Single storage module; no server, auth, analytics, third-party calls | Pass | Pass: only `src/storage/` touches localStorage |
 | Quality gates | `tsc --noEmit`, Vitest, keyboard walkthrough before merge | Pass | Pass: quickstart scenarios 7–8 cover keyboard and phone walkthroughs |

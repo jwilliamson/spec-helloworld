@@ -26,6 +26,10 @@ type Result<T, E extends string> = { ok: true; value: T } | { ok: false; error: 
 
 ## Dates (`src/logic/dates.ts`)
 
+Implemented with `date-fns` ([research.md](../research.md) R2). This is the only module
+that imports it; everything else uses these functions and the `IsoDate` string type, never
+`date-fns` or `Date` arithmetic directly.
+
 | Function | Behaviour | Spec |
 |----------|-----------|------|
 | `toIsoDate(date: Date): IsoDate` | Local calendar date of `date`. | — |
