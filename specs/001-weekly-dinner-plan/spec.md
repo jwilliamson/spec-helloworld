@@ -29,6 +29,14 @@
 
 - Q: What screen size counts as "a typical laptop" for seeing the whole week without
   scrolling? → A: A 1280 × 720 pixel browser window (SC-003).
+- Q: In the duplicate-name error "You already have a recipe called "<name>".", which name
+  is shown? → A: The user's typed text, trimmed (e.g. "chilli"), not the stored name
+  (decided by stand-in; reason: the logic returns only "duplicate" and the input keeps the
+  typed text, so no contract change is needed).
+- Q: When is a validation message in the status area cleared? → A: When the next add or
+  rename succeeds, when another status message replaces it, or when the rename form it
+  belongs to is cancelled (decided by stand-in; reason: smallest change that keeps the
+  status area in step with the inline error, and "empty when there is nothing to say").
 
 ## User Scenarios & Testing *(mandatory)*
 
