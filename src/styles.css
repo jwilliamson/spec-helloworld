@@ -184,7 +184,9 @@ label {
 }
 
 .recipes__name {
-  flex: 1 1 10rem;
+  /* Takes the space left beside the buttons, wrapping long names, so a row's buttons stay together. */
+  flex: 1 1 0;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
