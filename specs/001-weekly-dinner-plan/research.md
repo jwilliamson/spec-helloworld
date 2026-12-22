@@ -19,6 +19,12 @@ constitution, so it is not re-decided here.
   extends `tsconfig.json` (so `strict` still applies) but uses the `WebWorker` library
   instead of `DOM`, because the two sets of browser types conflict in one project. No new
   package is needed.
+- **First visit and cache lookups** (added 2026-12-22 during implementation): on a first
+  visit the page loads before the worker controls it, so nothing would be cached and the
+  app could not open offline straight afterwards. So on `install` the worker also caches the
+  app page and the same-origin files it links to (read from the page's `src`/`href`
+  attributes). Cache lookups use `ignoreVary`, because servers may send `Vary: Origin`,
+  which stops the cached copy matching the browser's module-script request.
 - **Rationale**: localStorage keeps the *data* offline, but FR-015 and User Story 2 also
   need the *app itself* to load with no network after the browser is reopened. A browser
   only does that with a service worker. Caching responses as they arrive handles Vite's

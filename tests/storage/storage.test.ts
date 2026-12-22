@@ -65,6 +65,23 @@ describe("load", () => {
     expect(store.items.get("mealPlanner.corrupt-1766400000000")).toBe(raw);
   });
 
+  it("writes the backup only once for the same damaged value", () => {
+    const store = new FakeStorage();
+    store.items.set("mealPlanner", "not json");
+    load(store, () => 1);
+    load(store, () => 2);
+    expect([...store.items.keys()].sort()).toEqual(["mealPlanner", "mealPlanner.corrupt-1"]);
+  });
+
+  it("backs up a different damaged value again", () => {
+    const store = new FakeStorage();
+    store.items.set("mealPlanner", "not json");
+    load(store, () => 1);
+    store.items.set("mealPlanner", "{broken");
+    load(store, () => 2);
+    expect(store.items.get("mealPlanner.corrupt-2")).toBe("{broken");
+  });
+
   it("does not throw when the backup cannot be written", () => {
     const store = new FakeStorage({ set: true });
     store.items.set("mealPlanner", "not json");

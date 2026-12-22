@@ -299,3 +299,11 @@ Task: "T026 Create the service worker in src/sw.ts"
 - Confirm each test fails before writing the code for it.
 - Commit after each task or logical group.
 - Stop at any checkpoint to check a story on its own.
+
+---
+
+## Phase 9: Convergence
+
+- [X] T046 In src/storage/storage.ts `load`, do not write a new `mealPlanner.corrupt-<epoch-ms>` key when a key with that prefix already holds the same raw text, so reloading before the first save does not pile up identical backups; add the failing test first in tests/storage/storage.test.ts per storage-format.md "Keys" ("Written once") and FR-017 (partial)
+- [X] T047 Record in specs/001-weekly-dinner-plan/research.md R1 why src/sw.ts also caches the app page and the files it links to on `install`, and looks up the cache with `ignoreVary` (a first visit loads before the worker controls the page; servers may send `Vary: Origin`), per plan: research R1 / FR-015 (unrequested)
+- [X] T048 Remove `skipLibCheck` and `isolatedModules` from tsconfig.json if `npm run typecheck` still passes without them, otherwise give each a reason in plan.md, per T002 / Constitution I (unrequested)

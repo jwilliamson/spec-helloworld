@@ -4,6 +4,7 @@ import type { PlannerData, Result } from "../logic/types";
 import { SCHEMA_VERSION, parseSavedData } from "./schema";
 
 export const STORAGE_KEY = "mealPlanner";
+const BACKUP_PREFIX = `${STORAGE_KEY}.corrupt-`;
 
 export interface LoadResult {
   data: PlannerData;
@@ -12,6 +13,14 @@ export interface LoadResult {
 
 function empty(): PlannerData {
   return { recipes: [], dinners: {} };
+}
+
+function hasBackup(store: Storage, raw: string): boolean {
+  for (let i = 0; i < store.length; i++) {
+    const key = store.key(i);
+    if (key?.startsWith(BACKUP_PREFIX) && store.getItem(key) === raw) return true;
+  }
+  return false;
 }
 
 export function load(store: Storage, now: () => number): LoadResult {
@@ -32,9 +41,16 @@ export function load(store: Storage, now: () => number): LoadResult {
   const result = parseSavedData(parsed);
   if (result.ok) return { data: result.value, problem: null };
 
-  // Keep a copy of the damaged value so it is not lost on the next save (FR-017).
+  // Keep a copy of the damaged value so it is not lost on the next save (FR-017), once:
+  // reloading before the first save must not pile up identical copies.
+  let alreadyBackedUp = false;
   try {
-    store.setItem(`${STORAGE_KEY}.corrupt-${now()}`, raw);
+    alreadyBackedUp = hasBackup(store, raw);
+  } catch {
+    // Could not look; write the copy anyway rather than risk losing it.
+  }
+  try {
+    if (!alreadyBackedUp) store.setItem(`${BACKUP_PREFIX}${now()}`, raw);
   } catch {
     // Nothing more can be done; the user is still told the data could not be loaded.
   }

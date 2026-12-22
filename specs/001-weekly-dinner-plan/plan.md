@@ -71,6 +71,11 @@ Deliberately not added: validation library, component or CSS library,
 router, state library, PWA plugin, linter, React Testing Library, jsdom, Playwright
 (reasons in research R1–R4, R7, R8).
 
+`tsconfig.json` sets `"skipLibCheck": true` (added during implementation): type checking
+`vite.config.ts` pulls in Vite's own declaration files, which need Node.js types, and
+`@types/node` is deliberately not a dependency. The option skips checking packages'
+`.d.ts` files only; all of the project's own code is still checked in strict mode.
+
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
