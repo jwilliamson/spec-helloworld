@@ -5,7 +5,9 @@ import type { Recipe, RecipeId } from "../logic/types";
 interface Props {
   dayLabel: string;
   recipes: Recipe[];
+  isPlanned: boolean;
   onPick: (id: RecipeId) => void;
+  onClear: () => void;
   onClose: () => void;
 }
 
@@ -13,7 +15,7 @@ interface Props {
  * The choose-dinner dialog (ui.md "Choose-dinner dialog"). Mounted while open; a native
  * modal <dialog> gives focus trapping and Escape (research.md R3).
  */
-export function DinnerDialog({ dayLabel, recipes, onPick, onClose }: Props) {
+export function DinnerDialog({ dayLabel, recipes, isPlanned, onPick, onClear, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const filterRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
@@ -61,6 +63,17 @@ export function DinnerDialog({ dayLabel, recipes, onPick, onClose }: Props) {
         </ul>
       )}
       <div className="dialog__actions">
+        {isPlanned && (
+          <button
+            type="button"
+            onClick={() => {
+              onClear();
+              close();
+            }}
+          >
+            Clear this day
+          </button>
+        )}
         <button type="button" onClick={close}>
           Cancel
         </button>

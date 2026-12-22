@@ -4,7 +4,7 @@ import { RecipeSection, nameErrorMessage } from "./components/RecipeSection";
 import { StatusMessage } from "./components/StatusMessage";
 import { WeekView } from "./components/WeekView";
 import { toIsoDate, weekStart } from "./logic/dates";
-import { setDinner, weekView, type DayView } from "./logic/plan";
+import { clearDinner, setDinner, weekView, type DayView } from "./logic/plan";
 import { activeRecipes, addRecipe } from "./logic/recipes";
 import type { IsoDate, PlannerData, RecipeId } from "./logic/types";
 import { STORAGE_KEY, load, save, type LoadResult } from "./storage/storage";
@@ -96,6 +96,11 @@ export function App() {
     change(setDinner(data, dialog.day.date, id));
   }
 
+  function handleClear() {
+    if (!dialog) return;
+    change(clearDinner(data, dialog.day.date));
+  }
+
   const week = weekView(data, start, today);
   const recipes = activeRecipes(data);
 
@@ -113,7 +118,9 @@ export function App() {
         <DinnerDialog
           dayLabel={dialog.day.label}
           recipes={recipes}
+          isPlanned={data.dinners[dialog.day.date] !== undefined}
           onPick={handlePick}
+          onClear={handleClear}
           onClose={closeDialog}
         />
       )}

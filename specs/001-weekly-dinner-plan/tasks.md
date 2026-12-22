@@ -127,12 +127,12 @@ the next visit show both changes (quickstart.md scenario 3).
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T028 [US3] Add failing tests to tests/logic/plan.test.ts: `setDinner` on a planned day replaces the recipe; `clearDinner` removes that day's dinner and leaves other days unchanged; `clearDinner` on an unplanned day returns equal data (data-model.md "Planned dinners" `dinners`)
+- [X] T028 [US3] Add failing tests to tests/logic/plan.test.ts: `setDinner` on a planned day replaces the recipe; `clearDinner` removes that day's dinner and leaves other days unchanged; `clearDinner` on an unplanned day returns equal data (data-model.md "Planned dinners" `dinners`)
 
 ### Implementation for User Story 3
 
-- [ ] T029 [US3] Implement `clearDinner` in src/logic/plan.ts so tests/logic/plan.test.ts passes (depends on T028)
-- [ ] T030 [US3] Add the "Clear this day" button to src/components/DinnerDialog.tsx, shown only when the day is planned, which clears the dinner and closes the dialog (ui.md "Choose-dinner dialog"), and connect it to `clearDinner` in src/App.tsx (depends on T029)
+- [X] T029 [US3] Implement `clearDinner` in src/logic/plan.ts so tests/logic/plan.test.ts passes (depends on T028)
+- [X] T030 [US3] Add the "Clear this day" button to src/components/DinnerDialog.tsx, shown only when the day is planned, which clears the dinner and closes the dialog (ui.md "Choose-dinner dialog"), and connect it to `clearDinner` in src/App.tsx (depends on T029)
 
 **Checkpoint**: quickstart.md scenario 3 passes.
 

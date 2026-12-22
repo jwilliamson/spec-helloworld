@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setDinner, weekView } from "../../src/logic/plan";
+import { clearDinner, setDinner, weekView } from "../../src/logic/plan";
 import type { PlannerData } from "../../src/logic/types";
 
 const data: PlannerData = {
@@ -71,5 +71,32 @@ describe("weekView", () => {
     const past: PlannerData = { ...data, dinners: { "2026-12-14": "old" } };
     const view = weekView(past, "2026-12-14", "2026-12-22");
     expect(view.days[0]?.recipe).toEqual({ id: "old", name: "Lasagne" });
+  });
+});
+
+describe("setDinner on a planned day", () => {
+  it("replaces the recipe", () => {
+    const next = setDinner(data, "2026-12-21", "r1");
+    expect(next.dinners).toEqual({ "2026-12-21": "r1" });
+  });
+});
+
+describe("clearDinner", () => {
+  const planned: PlannerData = { ...data, dinners: { "2026-12-21": "r2", "2026-12-22": "r1" } };
+
+  it("removes that day's dinner and leaves other days unchanged", () => {
+    const next = clearDinner(planned, "2026-12-21");
+    expect(next.dinners).toEqual({ "2026-12-22": "r1" });
+    expect("2026-12-21" in next.dinners).toBe(false);
+    expect(next.recipes).toEqual(planned.recipes);
+  });
+
+  it("does not change the data it is given", () => {
+    clearDinner(planned, "2026-12-21");
+    expect(planned.dinners).toEqual({ "2026-12-21": "r2", "2026-12-22": "r1" });
+  });
+
+  it("returns equal data for an unplanned day", () => {
+    expect(clearDinner(planned, "2026-12-25")).toEqual(planned);
   });
 });
