@@ -30,14 +30,17 @@ export function WeekNav({ week, onPrevious, onNext, onThisWeek }: Props) {
       <h2 id="week-heading" ref={headingRef} tabIndex={-1}>
         {weekTitle(week)}
       </h2>
-      <button type="button" onClick={onNext}>
-        Next week
-      </button>
-      {!week.isCurrent && (
-        <button type="button" onClick={thisWeek}>
-          This week
+      {/* Kept together so they sit at the right edge when the days are stacked. */}
+      <div className="week__nav-end">
+        <button type="button" onClick={onNext}>
+          Next week
         </button>
-      )}
+        {!week.isCurrent && (
+          <button type="button" onClick={thisWeek}>
+            This week
+          </button>
+        )}
+      </div>
     </div>
   );
 }

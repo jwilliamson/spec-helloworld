@@ -93,6 +93,24 @@ label {
   margin: 0.5rem 0.5rem;
 }
 
+.week__nav-end {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* While the days are stacked, "Previous week" sits at the left edge and "Next week" at
+   the right, with the week heading centred between them. */
+@media (max-width: 59.99em) {
+  .week__nav h2 {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .week__nav-end {
+    margin-left: auto;
+  }
+}
+
 .week__days {
   list-style: none;
   margin: 0;
