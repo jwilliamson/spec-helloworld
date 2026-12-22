@@ -31,30 +31,36 @@
   scrolling? → A: A 1280 × 720 pixel browser window (SC-003).
 - Q: In the duplicate-name error "You already have a recipe called "<name>".", which name
   is shown? → A: The user's typed text, trimmed (e.g. "chilli"), not the stored name
-  (decided by stand-in; reason: the logic returns only "duplicate" and the input keeps the
-  typed text, so no contract change is needed).
+  (decided by stand-in, confirmed by the project owner on 2026-12-22; reason: the logic
+  returns only "duplicate" and the input keeps the typed text, so no contract change is
+  needed).
 - Q: When is a validation message in the status area cleared? → A: When the next add or
   rename succeeds, when another status message replaces it, or when the rename form it
-  belongs to is cancelled (decided by stand-in; reason: smallest change that keeps the
-  status area in step with the inline error, and "empty when there is nothing to say").
+  belongs to is cancelled (decided by stand-in, confirmed by the project owner on
+  2026-12-22; reason: smallest change that keeps the status area in step with the inline
+  error, and "empty when there is nothing to say").
 - Q: After "This week" is used, that button disappears; where does keyboard focus go, and
   where does the button sit? → A: Focus moves to the week label heading (focusable only
   from script, not in the Tab order); the button sits after "Next week" (decided by
-  stand-in; reason: keeps ui.md's "shown only when" wording, announces the new week to
-  screen readers, and keeps the other controls' positions and Tab order stable).
-- Q: After a recipe is removed and its row disappears, where does keyboard focus go? → A: To
-  the Recipes section heading (focusable only from script, not in the Tab order) (decided by
-  stand-in; reason: same rule as for "This week", least code, and the status area still
-  announces the removal).
+  stand-in, confirmed by the project owner on 2026-12-22; reason: keeps ui.md's "shown
+  only when" wording, announces the new week to screen readers, and keeps the other
+  controls' positions and Tab order stable).
+- Q: After a recipe is removed and its row disappears, where does keyboard focus go? → A:
+  To the Recipes section heading (focusable only from script, not in the Tab order)
+  (decided by stand-in, confirmed by the project owner on 2026-12-22; reason: same rule as
+  for "This week", least code, and the status area still announces the removal).
 - Q: After "Keep" or Escape in the remove confirmation, where does focus go? → A: Back to
-  that recipe's "Remove" button (decided by stand-in; reason: matches the rule that a
-  dialog returns focus to the control that opened it).
+  that recipe's "Remove" button (decided by stand-in, confirmed by the project owner on
+  2026-12-22; reason: matches the rule that a dialog returns focus to the control that
+  opened it).
 - Q: After a rename is saved or cancelled, where does focus go? → A: To that recipe's
-  "Rename" button, showing the new name after a save (decided by stand-in; reason: the
-  form's controls disappear, and this returns focus to the control that opened it).
+  "Rename" button, showing the new name after a save (decided by stand-in, confirmed by
+  the project owner on 2026-12-22; reason: the form's controls disappear, and this returns
+  focus to the control that opened it).
 - Q: Can a second recipe's rename start while one is open? → A: Yes; starting it cancels
   the open rename the same way as Cancel, and all rows' buttons stay visible (decided by
-  stand-in; reason: smaller change that keeps every control's position and Tab order).
+  stand-in, confirmed by the project owner on 2026-12-22; reason: smaller change that
+  keeps every control's position and Tab order).
 
 ## User Scenarios & Testing *(mandatory)*
 
