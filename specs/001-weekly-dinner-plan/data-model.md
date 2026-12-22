@@ -71,8 +71,9 @@ Not stored. Built from a Monday date:
 | `isCurrent` | `true` if `today` is one of `days` (FR-010). |
 | `label` | Date range for display, e.g. "Mon 21 – Sun 27 Dec 2026" (FR-010). |
 
-Each day shown in the week view (derived Day Slot) carries its date, its weekday name, and
-either the planned recipe's id and name or "nothing planned". Loading rejects data in which
+Each day shown in the week view (derived Day Slot) carries its date, its heading
+label (e.g. "Wednesday 23 December"), whether it is today, and either the planned recipe's
+id and name or "nothing planned". Loading rejects data in which
 a dinner points to an unknown recipe, so every planned day has a name to show.
 
 ## Saved document (persisted)

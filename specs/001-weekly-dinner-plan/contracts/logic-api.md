@@ -33,10 +33,12 @@ that imports it; everything else uses these functions and the `IsoDate` string t
 | Function | Behaviour | Spec |
 |----------|-----------|------|
 | `toIsoDate(date: Date): IsoDate` | Local calendar date of `date`. | — |
+| `isIsoDate(text: string): boolean` | `true` only for a real calendar date written exactly as `YYYY-MM-DD` (rejects e.g. `2026-02-30`, `2026-2-3`, `2026-12-21T10:00`). Used by `parseSavedData`. | FR-017 |
 | `weekStart(day: IsoDate): IsoDate` | The Monday on or before `day`. | FR-001, FR-008 |
 | `addWeeks(start: IsoDate, n: number): IsoDate` | Monday `n` weeks later (negative = earlier). Correct across month, year and daylight-saving changes. | FR-009 |
 | `weekDays(start: IsoDate): IsoDate[]` | The seven dates Monday → Sunday. | FR-001 |
 | `weekLabel(start: IsoDate): string` | Date range, e.g. `"Mon 21 – Sun 27 Dec 2026"`; shows both months/years when the week crosses them. | FR-010 |
+| `dayLabel(day: IsoDate): string` | Day heading, e.g. `"Wednesday 23 December"`. Used for day cards, the dinner dialog title and button names ([ui.md](./ui.md)). | FR-001 |
 | `isCurrentWeek(start: IsoDate, today: IsoDate): boolean` | `today` falls in the week. | FR-010 |
 
 ## Recipes (`src/logic/recipes.ts`)
@@ -56,12 +58,12 @@ that imports it; everything else uses these functions and the `IsoDate` string t
 |----------|-----------|------|
 | `setDinner(data, day, recipeId): PlannerData` | Plans (or replaces) the dinner for `day`. Returns `data` unchanged if the recipe is not active. | FR-004, FR-005, FR-007 |
 | `clearDinner(data, day): PlannerData` | Removes the dinner for `day`; no change if none. | FR-006 |
-| `weekView(data, start, today): WeekView` | The derived week from [data-model.md](../data-model.md): label, `isCurrent`, and seven days each with date, weekday and recipe name or nothing. | FR-001, FR-010 |
+| `weekView(data, start, today): WeekView` | The derived week from [data-model.md](../data-model.md): label, `isCurrent`, and seven days each with date, `dayLabel`, whether it is today, and recipe name or nothing. | FR-001, FR-010 |
 
 ## Storage (`src/storage/`)
 
 | Function | Behaviour | Spec |
 |----------|-----------|------|
-| `parseSavedData(raw: unknown): Result<PlannerData, "invalid">` (`schema.ts`) | Checks every rule in [storage-format.md](./storage-format.md). | FR-017 |
+| `parseSavedData(raw: unknown): Result<PlannerData, "invalid">` (`schema.ts`) | Checks every rule in [storage-format.md](./storage-format.md), using `isIsoDate` for rule 5. | FR-017 |
 | `load(store: Storage, now: () => number): LoadResult` (`storage.ts`) | Returns `{ data, problem }` where `problem` is `null`, `"corrupt"` (after writing the backup key) or `"unavailable"`. Never throws. | FR-014, FR-017 |
 | `save(store: Storage, data: PlannerData): Result<void, "failed">` (`storage.ts`) | Writes the whole document with `schemaVersion: 1`. Never throws. | FR-013, FR-018 |
