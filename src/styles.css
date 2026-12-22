@@ -101,6 +101,10 @@ label {
 /* While the days are stacked, "Previous week" sits at the left edge and "Next week" at
    the right, with the week heading centred between them. */
 @media (max-width: 59.99em) {
+  .week__nav {
+    margin-bottom: 1rem;
+  }
+
   .week__nav h2 {
     flex: 1 1 auto;
     text-align: center;
