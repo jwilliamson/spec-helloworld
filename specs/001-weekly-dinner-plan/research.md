@@ -14,8 +14,8 @@ constitution, so it is not re-decided here.
   in production builds.
 - **How it is built** (revised 2026-12-22 after `/speckit-analyze` finding D1: a plain
   JavaScript file in `public/` would break Principle I): `vite.config.ts` adds `src/sw.ts`
-  as a second build entry and names its output `sw.js` at the site root (no hash), so it
-  can control the whole site. It is type-checked with its own `tsconfig.sw.json`, which
+  as a second build entry and names its output `sw.js` at the top of the build output (no
+  hash), so it is served from the app's base path and can control the whole app (see R9). It is type-checked with its own `tsconfig.sw.json`, which
   extends `tsconfig.json` (so `strict` still applies) but uses the `WebWorker` library
   instead of `DOM`, because the two sets of browser types conflict in one project. No new
   package is needed.
@@ -140,3 +140,39 @@ user chose a date library so later features can build on it.*
   CSS file using CSS grid (seven columns on wide screens, one column below ~700px).
 - **Rationale**: Principle IV. A single screen does not need routing; React state plus a
   small reducer is enough to manage the data.
+
+## R9. Hosting: GitHub Pages, published by GitHub Actions
+
+*Added 2026-12-22 at the user's request.*
+
+- **Decision**: Host the built app on GitHub Pages at
+  `https://jwilliamson.github.io/spec-helloworld/`, published by a GitHub Actions workflow
+  (`.github/workflows/deploy.yml`) on every push to `main`. The workflow runs `npm ci`,
+  the type check, the tests and the build, then publishes `dist/` with
+  `actions/upload-pages-artifact` and `actions/deploy-pages`. The repository
+  `jwilliamson/spec-helloworld` is made **public** so the free GitHub plan can publish it
+  (the user's choice).
+- **Base path**: The site lives under `/spec-helloworld/`, not the site root, so
+  `vite.config.ts` sets `base: "/spec-helloworld/"`. The service worker is registered at
+  `import.meta.env.BASE_URL + "sw.js"` with `scope: import.meta.env.BASE_URL`, so it
+  controls only this app's pages. The dev and preview servers also use this path (for
+  example `http://localhost:4173/spec-helloworld/`).
+- **Rationale**: Pages is static hosting, so the app still has no backend (Principle II).
+  It is free, uses the account the code is already on, needs no new npm package
+  (Principle IV), and serves over HTTPS, which the service worker needs. Running the type
+  check and tests in the workflow makes the constitution's quality gates block a deploy.
+- **Manual steps (for the user, once)**: make the repository public, and in the
+  repository's Settings → Pages set the source to "GitHub Actions". Deploys then happen
+  when the feature branch is merged into `main`.
+- **Risks**:
+  - Making the repository public publishes the code and the `specs/` documents. Household
+    data is not affected: it never leaves the browser (FR-016). Check the repository has no
+    secrets before making it public.
+  - All of the account's project sites share the origin `https://jwilliamson.github.io`,
+    and so share localStorage. Another project site on this account could read or
+    overwrite the `mealPlanner` key. Acceptable while the account's sites are all the
+    user's own; a custom domain would give the app its own origin if that changes.
+- **Alternatives considered**:
+  - GitHub Pro: keeps the repository private on the same URL, but costs money.
+  - Cloudflare Pages or Netlify: free with a private repository and served at the site
+    root, but needs a new account and a different deploy setup.

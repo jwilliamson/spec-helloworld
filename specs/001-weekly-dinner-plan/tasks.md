@@ -37,7 +37,7 @@ are in `specs/001-weekly-dinner-plan/`.
 
 - [ ] T001 Create package.json at the repository root with name `meal-planner`, `"type": "module"`, `"private": true`, scripts `dev` (`vite`), `build` (`npm run typecheck && vite build`), `preview` (`vite preview`), `test` (`vitest run`) and `typecheck` (`tsc --noEmit`), and only the dependencies in the plan.md Dependencies table (runtime: react, react-dom, date-fns; dev: vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom, vitest)
 - [ ] T002 [P] Create tsconfig.json with `"strict": true`, `"noEmit": true`, `"jsx": "react-jsx"`, `"module": "ESNext"`, `"moduleResolution": "bundler"`, `"target": "ES2022"`, `"lib": ["ES2022", "DOM", "DOM.Iterable"]`, `"types": ["vite/client"]`, including `src`, `tests` and `vite.config.ts` so the config file is also checked in strict mode (Constitution Principle I), and excluding `src/sw.ts` (checked separately, see T026)
-- [ ] T003 [P] Create vite.config.ts using `@vitejs/plugin-react`, with a Vitest `test` block: `environment: "node"`, `include: ["tests/**/*.test.ts"]`, importing `defineConfig` from `vitest/config` and using no Node-only APIs (so no `@types/node` is needed)
+- [ ] T003 [P] Create vite.config.ts using `@vitejs/plugin-react` and `base: "/spec-helloworld/"` (the GitHub Pages path, research.md R9), with a Vitest `test` block: `environment: "node"`, `include: ["tests/**/*.test.ts"]`, importing `defineConfig` from `vitest/config` and using no Node-only APIs (so no `@types/node` is needed)
 - [ ] T004 [P] Create index.html with `<html lang="en-GB">`, a responsive viewport meta tag, `<title>Meal Planner</title>`, a `<div id="root">` and a module script for `/src/main.tsx`
 - [ ] T005 Run `npm install` to create package-lock.json, then confirm `npm run typecheck` passes and `npm test -- --passWithNoTests` runs (Vitest fails when it finds no test files, and there are none yet; keep the `test` script itself without that flag) (depends on T001–T003)
 
@@ -111,8 +111,8 @@ and check the same recipes and dinners are shown (quickstart.md scenarios 2 and 
 - [ ] T023 [US2] Implement `parseSavedData(raw: unknown)` in src/storage/schema.ts so tests/storage/schema.test.ts passes, using `isIsoDate` from src/logic/dates.ts for `dinners` keys (storage-format.md rules 1–5; data-model.md `Recipe.id`, `Recipe.name`, `Recipe.removed`, "Planned dinners" `dinners`) (depends on T021)
 - [ ] T024 [US2] Implement `load(store, now)` and `save(store, data)` in src/storage/storage.ts so tests/storage/storage.test.ts passes; key `mealPlanner`; this and src/storage/schema.ts are the only files that touch storage (research.md R4) (depends on T022, T023)
 - [ ] T025 [US2] Update src/App.tsx to `load(window.localStorage, Date.now)` on start (catching a `localStorage` access error as "unavailable"), call `save` after every change, show the three ui.md "Messages in the status area" for `"corrupt"`, `"unavailable"` and failed saves while keeping the current plan on screen, and reload state on the window `storage` event for the `mealPlanner` key (research.md R5) (depends on T024)
-- [ ] T026 [P] [US2] Create the service worker in TypeScript as src/sw.ts: on `install` call `skipWaiting()`, on `activate` claim clients, and on same-origin GET `fetch` try the network first, store successful responses in a cache, and fall back to the cached response when offline. Type-check it with a new tsconfig.sw.json that extends tsconfig.json, sets `"lib": ["ES2022", "WebWorker"]` and `"types": []`, and lists only `src/sw.ts` under `"files"` with `"include": []` (`files` is not affected by the `exclude` it inherits from tsconfig.json); change the `typecheck` script in package.json to `tsc --noEmit && tsc --noEmit -p tsconfig.sw.json`. In vite.config.ts add `src/sw.ts` as a second `build.rollupOptions.input` entry and name its output `sw.js` (no hash, site root) (research.md R1)
-- [ ] T027 [US2] Update src/main.tsx to register `/sw.js` only when `import.meta.env.PROD` is true and `serviceWorker` is supported (depends on T026)
+- [ ] T026 [P] [US2] Create the service worker in TypeScript as src/sw.ts: on `install` call `skipWaiting()`, on `activate` claim clients, and on same-origin GET `fetch` try the network first, store successful responses in a cache, and fall back to the cached response when offline. Type-check it with a new tsconfig.sw.json that extends tsconfig.json, sets `"lib": ["ES2022", "WebWorker"]` and `"types": []`, and lists only `src/sw.ts` under `"files"` with `"include": []` (`files` is not affected by the `exclude` it inherits from tsconfig.json); change the `typecheck` script in package.json to `tsc --noEmit && tsc --noEmit -p tsconfig.sw.json`. In vite.config.ts add `src/sw.ts` as a second `build.rollupOptions.input` entry and name its output `sw.js` (no hash, at the top of `dist/`, so it is served at `BASE_URL + "sw.js"`) (research.md R1, R9)
+- [ ] T027 [US2] Update src/main.tsx to register the service worker at `import.meta.env.BASE_URL + "sw.js"` with `{ scope: import.meta.env.BASE_URL }` (research.md R9) only when `import.meta.env.PROD` is true and `serviceWorker` is supported (depends on T026)
 
 **Checkpoint**: quickstart.md scenarios 2 and 6 pass using `npm run build && npm run preview`.
 
@@ -189,7 +189,9 @@ days are cleared (quickstart.md scenario 5).
 - [ ] T040 Check the module boundaries: only src/logic/dates.ts imports `date-fns`; only files in src/storage/ refer to `localStorage` (src/App.tsx passes `window.localStorage` in); nothing in src/logic/ imports React or touches the DOM; nothing in src/ uses `fetch`, `XMLHttpRequest`, `navigator.sendBeacon`, `WebSocket` or `EventSource`, except src/sw.ts re-serving the app's own same-origin files (spec.md FR-016); no `.js` source files exist outside build output (Constitution Principle I); fix any file that breaks this
 - [ ] T041 [P] Create README.md at the repository root with what the app does, the npm scripts, and a link to specs/001-weekly-dinner-plan/quickstart.md
 - [ ] T042 Run `npm run typecheck` (tsconfig.json, all of src/ and tests/) and `npm test` (tests/**/*.test.ts) and fix any errors until both pass with zero errors
-- [ ] T043 Run every scenario in specs/001-weekly-dinner-plan/quickstart.md (including 7 keyboard-only, 8 phone width at 360 × 740, and 9 with 300 recipes) against `npm run build && npm run preview`, and fix anything that does not behave as described
+- [ ] T043 Run scenarios 1–9 in specs/001-weekly-dinner-plan/quickstart.md (including 7 keyboard-only, 8 phone width at 360 × 740, and 9 with 300 recipes) against `npm run build && npm run preview` at `http://localhost:4173/spec-helloworld/`, and fix anything that does not behave as described
+- [ ] T044 [P] Create .github/workflows/deploy.yml (research.md R9): triggered on push to `main` and by `workflow_dispatch`; top-level `permissions` of `contents: read`, `pages: write` and `id-token: write`; a `concurrency` group `pages` that does not cancel a running deploy; a `build` job on `ubuntu-latest` that checks out the code, sets up Node.js 22 with npm caching, then runs `npm ci`, `npm run typecheck`, `npm test` and `npm run build`, and uploads `dist/` with `actions/upload-pages-artifact`; and a `deploy` job that needs `build`, uses the `github-pages` environment with its URL output, and runs `actions/deploy-pages`. Use the current major version of each action
+- [ ] T045 After the user has made the repository public, set Settings → Pages → Source to "GitHub Actions", and merged this branch into `main`: confirm the deploy run defined in .github/workflows/deploy.yml succeeds, then run quickstart.md scenario 10 against `https://jwilliamson.github.io/spec-helloworld/` (depends on T043, T044)
 
 ---
 
@@ -229,7 +231,8 @@ still finishes in a checkable state (its checkpoint).
   T018 and T020 together.
 - US2: tests T021 and T022 together; T026 (service worker) alongside T023–T025.
 - US4: T033 alongside T031–T032. US5: T037 alongside T035–T036.
-- Polish: T041 alongside T040.
+- Polish: T041 and T044 alongside T040. T045 comes last: it needs the user's manual
+  GitHub steps and a merge to `main`.
 
 Tasks in US3–US5 that edit tests/logic/plan.test.ts, tests/logic/recipes.test.ts,
 src/logic/plan.ts, src/logic/recipes.ts or src/App.tsx are not marked [P] because those
@@ -284,7 +287,8 @@ Task: "T026 Create the service worker in src/sw.ts"
 4. + US3 → change and clear days.
 5. + US4 → plan ahead and look back.
 6. + US5 → rename and remove recipes.
-7. Polish → all quality gates and quickstart scenarios pass.
+7. Polish → all quality gates and quickstart scenarios pass locally.
+8. Deploy → merge to `main`; GitHub Actions publishes to GitHub Pages (scenario 10).
 
 ---
 

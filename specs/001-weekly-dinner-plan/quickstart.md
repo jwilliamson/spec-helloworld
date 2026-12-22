@@ -41,7 +41,9 @@ For the offline checks (the service worker is only active in a production build)
 npm run build && npm run preview
 ```
 
-Open the address printed (for example `http://localhost:4173`).
+Open the address printed, including the app's path: for example
+`http://localhost:4173/spec-helloworld/` (the app is built for the GitHub Pages path, see
+[research.md](./research.md) R9).
 
 ## Validation scenarios
 
@@ -120,6 +122,22 @@ localStorage.setItem("mealPlanner", JSON.stringify({
 }));
 ```
 
+### 10. The deployed site, offline (GitHub Pages)
+
+Run this after the branch is merged into `main` and the "Deploy" workflow in GitHub
+Actions has finished.
+
+1. Open `https://jwilliamson.github.io/spec-helloworld/`. Expect: the planner loads on the
+   current week.
+2. Add two recipes and plan three days.
+3. In developer tools, check Application → Service workers shows a worker for
+   `/spec-helloworld/` that is activated.
+4. Set the network to Offline, then reload the page. Expect: the app still loads and shows
+   the same recipes and three dinners.
+5. Close the tab, open a new one, and go to the same address while still offline. Expect:
+   the same data again.
+
 ## Done when
 
-All automated checks pass and scenarios 1–9 behave as described.
+All automated checks pass and scenarios 1–9 behave as described locally. After
+deploying, scenario 10 behaves as described on the live site.
