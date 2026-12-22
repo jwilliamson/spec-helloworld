@@ -24,7 +24,7 @@ on its own.
 
 ## Path Conventions
 
-Single frontend project at the repository root: `src/`, `tests/`, `public/` (plan.md
+Single frontend project at the repository root: `src/` and `tests/` (plan.md
 Project Structure). References like `logic-api.md` mean
 `specs/001-weekly-dinner-plan/contracts/logic-api.md`; `data-model.md` and `quickstart.md`
 are in `specs/001-weekly-dinner-plan/`.
@@ -35,11 +35,11 @@ are in `specs/001-weekly-dinner-plan/`.
 
 **Purpose**: Create the project and install exactly the dependencies listed in plan.md.
 
-- [ ] T001 Create package.json at the repository root with name `meal-planner`, `"type": "module"`, `"private": true`, scripts `dev` (`vite`), `build` (`tsc --noEmit && vite build`), `preview` (`vite preview`), `test` (`vitest run`) and `typecheck` (`tsc --noEmit`), and only the dependencies in the plan.md Dependencies table (runtime: react, react-dom, date-fns; dev: vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom, vitest)
-- [ ] T002 [P] Create tsconfig.json with `"strict": true`, `"noEmit": true`, `"jsx": "react-jsx"`, `"module": "ESNext"`, `"moduleResolution": "bundler"`, `"target": "ES2022"`, `"lib": ["ES2022", "DOM", "DOM.Iterable"]`, `"types": ["vite/client"]`, including `src` and `tests`
-- [ ] T003 [P] Create vite.config.ts using `@vitejs/plugin-react`, with a Vitest `test` block: `environment: "node"`, `include: ["tests/**/*.test.ts"]`
+- [ ] T001 Create package.json at the repository root with name `meal-planner`, `"type": "module"`, `"private": true`, scripts `dev` (`vite`), `build` (`npm run typecheck && vite build`), `preview` (`vite preview`), `test` (`vitest run`) and `typecheck` (`tsc --noEmit`), and only the dependencies in the plan.md Dependencies table (runtime: react, react-dom, date-fns; dev: vite, @vitejs/plugin-react, typescript, @types/react, @types/react-dom, vitest)
+- [ ] T002 [P] Create tsconfig.json with `"strict": true`, `"noEmit": true`, `"jsx": "react-jsx"`, `"module": "ESNext"`, `"moduleResolution": "bundler"`, `"target": "ES2022"`, `"lib": ["ES2022", "DOM", "DOM.Iterable"]`, `"types": ["vite/client"]`, including `src`, `tests` and `vite.config.ts` so the config file is also checked in strict mode (Constitution Principle I), and excluding `src/sw.ts` (checked separately, see T026)
+- [ ] T003 [P] Create vite.config.ts using `@vitejs/plugin-react`, with a Vitest `test` block: `environment: "node"`, `include: ["tests/**/*.test.ts"]`, importing `defineConfig` from `vitest/config` and using no Node-only APIs (so no `@types/node` is needed)
 - [ ] T004 [P] Create index.html with `<html lang="en-GB">`, a responsive viewport meta tag, `<title>Meal Planner</title>`, a `<div id="root">` and a module script for `/src/main.tsx`
-- [ ] T005 Run `npm install` to create package-lock.json, then confirm `npm run typecheck` and `npm test` run (with no tests yet) (depends on T001–T003)
+- [ ] T005 Run `npm install` to create package-lock.json, then confirm `npm run typecheck` passes and `npm test -- --passWithNoTests` runs (Vitest fails when it finds no test files, and there are none yet; keep the `test` script itself without that flag) (depends on T001–T003)
 
 ---
 
@@ -79,12 +79,12 @@ each recipe on the right day and date, with the other days showing "Nothing plan
 ### Implementation for User Story 1
 
 - [ ] T013 [P] [US1] Implement `addRecipe`, `activeRecipes` and `filterRecipes` in src/logic/recipes.ts so tests/logic/recipes.test.ts passes, enforcing data-model.md `Recipe.name` (trimmed, length and uniqueness rules), `Recipe.id` (given by the caller) and `Recipe.removed` (`false` when added) (depends on T011)
-- [ ] T014 [P] [US1] Implement `setDinner` and `weekView` in src/logic/plan.ts, using src/logic/dates.ts for all dates, so tests/logic/plan.test.ts passes (data-model.md "Planned dinners" `dinners`: one recipe per date, value must be an active recipe when set; "Week" fields derived, not stored) (depends on T012)
+- [ ] T014 [P] [US1] Implement `setDinner` and `weekView` in src/logic/plan.ts, using src/logic/dates.ts for all dates, so tests/logic/plan.test.ts passes (data-model.md "Planned dinners" `dinners`: one recipe per date, value must be an active recipe when set; data-model.md `Week.start` (the Monday), `Week.days` (seven dates Monday → Sunday), `Week.isCurrent` (today is one of `days`) and `Week.label` (from `weekLabel`), all derived and not stored) (depends on T012)
 - [ ] T015 [P] [US1] Create src/components/DayCard.tsx per ui.md "Day card": heading from the day's label, a visible "Today" marker in text, the recipe name or "Nothing planned" (long names wrap), and a "Choose dinner" / "Change dinner" button whose accessible name includes the day label
 - [ ] T016 [US1] Create src/components/WeekView.tsx that renders the week label as a heading (with "(this week)" when current) and seven `DayCard`s from a `weekView` result (ui.md "Layout" items 3–4) (depends on T015)
 - [ ] T017 [P] [US1] Create src/components/DinnerDialog.tsx per ui.md "Choose-dinner dialog": a native `<dialog>` opened with `showModal()`, titled "Dinner for <day label>", a labelled "Filter recipes" input focused on open, one button per recipe from `filterRecipes(activeRecipes(…))`, the "No recipes match" and "You have no recipes yet" messages, a "Cancel" button, Escape to close, and focus returned to the day's button on close (research.md R3)
 - [ ] T018 [P] [US1] Create src/components/RecipeSection.tsx with the "Add a recipe" form and the list of active recipes per ui.md "Recipes section": input labelled "Recipe name", "Add recipe" submit button, the three error messages shown next to the input and linked with `aria-describedby`, input cleared and kept focused on success (rename/remove buttons come in US5)
-- [ ] T019 [US1] Wire up src/App.tsx: hold `PlannerData` in React state (starting empty), compute today with `toIsoDate(new Date())` and the current week with `weekStart`, create recipe ids with `crypto.randomUUID()`, and connect `RecipeSection` → `addRecipe`, `WeekView`/`DayCard` → `DinnerDialog` → `setDinner`, showing validation errors from `Result` values (depends on T013, T014, T016–T018)
+- [ ] T019 [US1] Wire up src/App.tsx: hold `PlannerData` in React state (starting empty), work out today once when the app loads with `toIsoDate(new Date())` and keep it fixed (not recalculated on each render), so the week shown does not change if the planner stays open past midnight (spec.md Edge Cases, "The week changes while the planner is open"), and the current week with `weekStart`, create recipe ids with `crypto.randomUUID()`, and connect `RecipeSection` → `addRecipe`, `WeekView`/`DayCard` → `DinnerDialog` → `setDinner`, showing validation errors from `Result` values (depends on T013, T014, T016–T018)
 - [ ] T020 [P] [US1] Create src/styles.css and import it in src/main.tsx: CSS grid with seven columns at 700px and wider and one column below, no horizontal overflow, long names wrapping, a clearly visible focus outline on every focusable element (never `outline: none`) (ui.md "Layout" item 4 and "Keyboard"; research.md R8)
 
 **Checkpoint**: quickstart.md scenario 1 works in `npm run dev` (data is lost on reload until US2).
@@ -111,7 +111,7 @@ and check the same recipes and dinners are shown (quickstart.md scenarios 2 and 
 - [ ] T023 [US2] Implement `parseSavedData(raw: unknown)` in src/storage/schema.ts so tests/storage/schema.test.ts passes, using `isIsoDate` from src/logic/dates.ts for `dinners` keys (storage-format.md rules 1–5; data-model.md `Recipe.id`, `Recipe.name`, `Recipe.removed`, "Planned dinners" `dinners`) (depends on T021)
 - [ ] T024 [US2] Implement `load(store, now)` and `save(store, data)` in src/storage/storage.ts so tests/storage/storage.test.ts passes; key `mealPlanner`; this and src/storage/schema.ts are the only files that touch storage (research.md R4) (depends on T022, T023)
 - [ ] T025 [US2] Update src/App.tsx to `load(window.localStorage, Date.now)` on start (catching a `localStorage` access error as "unavailable"), call `save` after every change, show the three ui.md "Messages in the status area" for `"corrupt"`, `"unavailable"` and failed saves while keeping the current plan on screen, and reload state on the window `storage` event for the `mealPlanner` key (research.md R5) (depends on T024)
-- [ ] T026 [P] [US2] Create public/sw.js: on `install` call `skipWaiting()`, on `activate` claim clients, and on same-origin GET `fetch` try the network first, store successful responses in a cache, and fall back to the cached response when offline (research.md R1)
+- [ ] T026 [P] [US2] Create the service worker in TypeScript as src/sw.ts: on `install` call `skipWaiting()`, on `activate` claim clients, and on same-origin GET `fetch` try the network first, store successful responses in a cache, and fall back to the cached response when offline. Type-check it with a new tsconfig.sw.json that extends tsconfig.json, sets `"lib": ["ES2022", "WebWorker"]` and `"types": []`, and lists only `src/sw.ts` under `"files"` with `"include": []` (`files` is not affected by the `exclude` it inherits from tsconfig.json); change the `typecheck` script in package.json to `tsc --noEmit && tsc --noEmit -p tsconfig.sw.json`. In vite.config.ts add `src/sw.ts` as a second `build.rollupOptions.input` entry and name its output `sw.js` (no hash, site root) (research.md R1)
 - [ ] T027 [US2] Update src/main.tsx to register `/sw.js` only when `import.meta.env.PROD` is true and `serviceWorker` is supported (depends on T026)
 
 **Checkpoint**: quickstart.md scenarios 2 and 6 pass using `npm run build && npm run preview`.
@@ -174,7 +174,7 @@ days are cleared (quickstart.md scenario 5).
 ### Implementation for User Story 5
 
 - [ ] T036 [US5] Implement `renameRecipe`, `upcomingUses` and `removeRecipe` in src/logic/recipes.ts so tests/logic/recipes.test.ts passes (data-model.md `Recipe.name`, `Recipe.removed`: never set back to `false`) (depends on T035)
-- [ ] T037 [P] [US5] Create src/components/ConfirmDialog.tsx: a native `<dialog>` with the remove message from ui.md "Recipes section" ("<name> is planned on N upcoming day(s)…"), "Remove" and "Keep" buttons, focus starting on "Keep", and Escape acting as "Keep"
+- [ ] T037 [P] [US5] Create src/components/ConfirmDialog.tsx: a native `<dialog>` with the remove message from ui.md "Recipes section" ("<name> is planned on N upcoming days…", with the singular wording when N is 1), "Remove" and "Keep" buttons, focus starting on "Keep", and Escape acting as "Keep"
 - [ ] T038 [US5] Add "Rename <name>" and "Remove <name>" buttons to each row in src/components/RecipeSection.tsx; rename turns the row into a form with an input labelled "New name for <name>", "Save" and "Cancel", the same error messages as adding, and Escape to cancel (ui.md "Recipes section") (depends on T036)
 - [ ] T039 [US5] Connect rename and remove in src/App.tsx: on remove, if `upcomingUses(…, today)` is 0 remove straight away and show "Removed <name>." in the status area; otherwise open `ConfirmDialog` and remove only on "Remove" (depends on T036–T038)
 
@@ -186,7 +186,7 @@ days are cleared (quickstart.md scenario 5).
 
 **Purpose**: Final quality gates from the constitution and checks across all stories.
 
-- [ ] T040 Check the module boundaries: only src/logic/dates.ts imports `date-fns`; only files in src/storage/ refer to `localStorage` (src/App.tsx passes `window.localStorage` in); nothing in src/logic/ imports React or touches the DOM; fix any file that breaks this
+- [ ] T040 Check the module boundaries: only src/logic/dates.ts imports `date-fns`; only files in src/storage/ refer to `localStorage` (src/App.tsx passes `window.localStorage` in); nothing in src/logic/ imports React or touches the DOM; nothing in src/ uses `fetch`, `XMLHttpRequest`, `navigator.sendBeacon`, `WebSocket` or `EventSource`, except src/sw.ts re-serving the app's own same-origin files (spec.md FR-016); no `.js` source files exist outside build output (Constitution Principle I); fix any file that breaks this
 - [ ] T041 [P] Create README.md at the repository root with what the app does, the npm scripts, and a link to specs/001-weekly-dinner-plan/quickstart.md
 - [ ] T042 Run `npm run typecheck` (tsconfig.json, all of src/ and tests/) and `npm test` (tests/**/*.test.ts) and fix any errors until both pass with zero errors
 - [ ] T043 Run every scenario in specs/001-weekly-dinner-plan/quickstart.md (including 7 keyboard-only, 8 phone width at 360 × 740, and 9 with 300 recipes) against `npm run build && npm run preview`, and fix anything that does not behave as described
@@ -260,7 +260,7 @@ Task: "T020 Create src/styles.css"
 ```bash
 Task: "T021 Write failing tests for parseSavedData in tests/storage/schema.test.ts"
 Task: "T022 Write failing tests for load and save in tests/storage/storage.test.ts"
-Task: "T026 Create public/sw.js"
+Task: "T026 Create the service worker in src/sw.ts"
 ```
 
 ---

@@ -23,7 +23,8 @@ npm run typecheck
 npm test
 ```
 
-Expected: `typecheck` (`tsc --noEmit`, strict) reports no errors, and every Vitest test in
+Expected: `typecheck` (`tsc --noEmit`, strict, for the app, tests and config, then for the
+service worker) reports no errors, and every Vitest test in
 `tests/` passes. These cover all rules in [contracts/logic-api.md](./contracts/logic-api.md).
 
 ## Run it
@@ -50,10 +51,13 @@ Start each run from empty data: in developer tools, clear this site's storage an
 
 1. Check the page shows the current Monday–Sunday with dates, labelled "(this week)", and
    every day says "Nothing planned".
-2. In Recipes, add "Chilli", "Fish pie" and "Risotto".
+2. In Recipes, add "Chilli" and "Fish pie".
 3. Choose "Chilli" for Wednesday. Expect: only Wednesday changes.
-4. Plan all seven days. Expect: all seven visible together on a laptop-sized window
-   (SC-003). Time it: under 3 minutes (SC-001).
+4. Time this step: add "Risotto" and plan it for Thursday. Expect: under 30 seconds
+   (SC-002).
+5. Plan all seven days. Expect: with the browser window at 1280 × 720 (developer tools
+   device mode, or resize the window), all seven days are visible together without
+   scrolling (SC-003). Time it: under 3 minutes (SC-001).
 
 ### 2. Still there next time, offline (User Story 2)
 

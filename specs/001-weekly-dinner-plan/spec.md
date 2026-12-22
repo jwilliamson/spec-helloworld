@@ -25,6 +25,11 @@
 - Q: About how many recipes will the household keep? → A: Up to a few hundred. When picking
   a dinner, the user can type part of a name to narrow the list.
 
+### Session 2026-12-22
+
+- Q: What screen size counts as "a typical laptop" for seeing the whole week without
+  scrolling? → A: A 1280 × 720 pixel browser window (SC-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pick a dinner for each day and see the week (Priority: P1)
@@ -237,7 +242,7 @@ show the new name; remove a planned recipe and confirm what happens to those day
   dinners for all seven days in under 3 minutes.
 - **SC-002**: A user can add a new recipe and plan it for a day in under 30 seconds.
 - **SC-003**: All seven days of a week, with their dates and planned dinners, are visible at
-  once without scrolling on a typical laptop screen.
+  once without scrolling in a 1280 × 720 pixel browser window (a small laptop screen).
 - **SC-004**: In testing, 100% of recipes and planned dinners are still shown, on the
   correct days and weeks, after closing and reopening the browser.
 - **SC-005**: Every acceptance scenario in User Stories 1–5 can be completed with the

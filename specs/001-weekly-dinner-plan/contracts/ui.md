@@ -64,8 +64,9 @@ On close, focus returns to the day card's button.
 - **Remove**:
   - Not planned today or later: removed straight away; status says "Removed Chilli."
   - Planned on N days from today: a confirmation `<dialog>`: "Chilli is planned on N
-    upcoming day(s). Remove it? Those days will become unplanned. Past weeks are not
-    changed." Buttons "Remove" and "Keep". Focus starts on "Keep" (FR-012).
+    upcoming days. Remove it? Those days will become unplanned. Past weeks are not
+    changed." When N is 1 the message reads "on 1 upcoming day … That day will become
+    unplanned." Buttons "Remove" and "Keep". Focus starts on "Keep" (FR-012).
 
 ## Messages in the status area
 

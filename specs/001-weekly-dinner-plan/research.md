@@ -8,10 +8,17 @@ constitution, so it is not re-decided here.
 
 ## R1. Working offline after the browser is closed and reopened
 
-- **Decision**: A small hand-written service worker (`public/sw.js`, about 40 lines) that
-  caches same-origin GET responses as they are loaded and serves them from the cache when
-  the network fails ("network first, fall back to cache"). It is registered only in
-  production builds.
+- **Decision**: A small hand-written service worker in TypeScript (`src/sw.ts`, about 40
+  lines) that caches same-origin GET responses as they are loaded and serves them from the
+  cache when the network fails ("network first, fall back to cache"). It is registered only
+  in production builds.
+- **How it is built** (revised 2026-12-22 after `/speckit-analyze` finding D1: a plain
+  JavaScript file in `public/` would break Principle I): `vite.config.ts` adds `src/sw.ts`
+  as a second build entry and names its output `sw.js` at the site root (no hash), so it
+  can control the whole site. It is type-checked with its own `tsconfig.sw.json`, which
+  extends `tsconfig.json` (so `strict` still applies) but uses the `WebWorker` library
+  instead of `DOM`, because the two sets of browser types conflict in one project. No new
+  package is needed.
 - **Rationale**: localStorage keeps the *data* offline, but FR-015 and User Story 2 also
   need the *app itself* to load with no network after the browser is reopened. A browser
   only does that with a service worker. Caching responses as they arrive handles Vite's

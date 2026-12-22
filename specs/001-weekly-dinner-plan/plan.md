@@ -73,7 +73,7 @@ router, state library, PWA plugin, linter, React Testing Library, jsdom, Playwri
 
 | Principle | Check | Before research | After design |
 |-----------|-------|-----------------|--------------|
-| I. Strict TypeScript | All code TS with `strict: true`; saved data validated from `unknown` into typed data at load; `tsc --noEmit` is a gate | Pass | Pass: `parseSavedData(raw: unknown)` in [logic-api.md](./contracts/logic-api.md); `typecheck` script in [quickstart.md](./quickstart.md) |
+| I. Strict TypeScript | All code TS with `strict: true`; saved data validated from `unknown` into typed data at load; `tsc --noEmit` is a gate | Pass | Pass: `parseSavedData(raw: unknown)` in [logic-api.md](./contracts/logic-api.md); `typecheck` script in [quickstart.md](./quickstart.md) checks `src/`, `tests/` and `vite.config.ts`, plus the service worker `src/sw.ts` through `tsconfig.sw.json`, which extends the strict `tsconfig.json` (R1; fixes analyze findings D1, D2) |
 | II. Browser-only, offline-first | No backend; data only in localStorage; never sent anywhere; works offline; saved data versioned | Pass | Pass: no network code; service worker for offline loading (R1); `schemaVersion: 1` plus migration rule ([storage-format.md](./contracts/storage-format.md)) |
 | III. Test-first business logic | Rules in plain TS modules without React/DOM/storage; Vitest tests first; thin UI | Pass | Pass: dates, recipes and plan modules are pure; storage module takes a `Storage` object so it can be tested with a fake; tasks will put tests before code |
 | IV. Simplicity, justified dependencies | Each dependency has a reason; no speculative abstractions | Pass | Pass: 3 runtime + 6 dev packages, each justified above (date-fns added for future date features, R2); hand-written service worker and validator instead of libraries |
@@ -109,13 +109,13 @@ specs/001-weekly-dinner-plan/
 ```text
 index.html                 # Vite entry page
 package.json               # Scripts: dev, build, preview, test, typecheck
-tsconfig.json              # strict: true
-vite.config.ts
-public/
-└── sw.js                  # Hand-written offline service worker (research R1)
+tsconfig.json              # strict: true; covers src/ (except sw.ts), tests/, vite.config.ts
+tsconfig.sw.json           # Extends tsconfig.json; WebWorker types for src/sw.ts only
+vite.config.ts             # React plugin, Vitest config, second build entry for sw.ts
 
 src/
-├── main.tsx               # Mounts <App>; registers sw.js in production builds
+├── sw.ts                  # Hand-written offline service worker, built to /sw.js (research R1)
+├── main.tsx               # Mounts <App>; registers /sw.js in production builds
 ├── App.tsx                # Holds state, loads/saves via storage, listens for other tabs
 ├── styles.css             # Grid layout: 7 columns ≥ 700px, 1 column below
 ├── logic/                 # Pure business logic, no React/DOM/storage (Principle III)
