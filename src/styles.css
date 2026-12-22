@@ -233,3 +233,8 @@ label {
 .dialog__recipes button:focus-visible {
   outline-offset: -4px;
 }
+
+/* The week heading takes focus only from script (after "This week"); show where it went. */
+.week__nav h2:focus-visible {
+  outline-offset: 4px;
+}

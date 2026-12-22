@@ -100,3 +100,28 @@ describe("clearDinner", () => {
     expect(clearDinner(planned, "2026-12-25")).toEqual(planned);
   });
 });
+
+describe("weekView for other weeks", () => {
+  const twoWeeks: PlannerData = {
+    ...data,
+    dinners: { "2026-12-23": "r1", "2026-12-30": "r2", "2026-12-16": "r2" },
+  };
+
+  it("shows only that week's dinners and is not the current week", () => {
+    const next = weekView(twoWeeks, "2026-12-28", "2026-12-22");
+    expect(next.isCurrent).toBe(false);
+    expect(next.label).toBe("Mon 28 Dec 2026 – Sun 3 Jan 2027");
+    expect(next.days.filter((d) => d.recipe !== null).map((d) => [d.date, d.recipe?.name])).toEqual([
+      ["2026-12-30", "Fish pie"],
+    ]);
+    expect(next.days.some((d) => d.isToday)).toBe(false);
+  });
+
+  it("keeps dinners in different weeks out of each other's views", () => {
+    const current = weekView(twoWeeks, "2026-12-21", "2026-12-22");
+    const previous = weekView(twoWeeks, "2026-12-14", "2026-12-22");
+    expect(current.days.filter((d) => d.recipe).map((d) => d.date)).toEqual(["2026-12-23"]);
+    expect(previous.days.filter((d) => d.recipe).map((d) => d.date)).toEqual(["2026-12-16"]);
+    expect(previous.isCurrent).toBe(false);
+  });
+});

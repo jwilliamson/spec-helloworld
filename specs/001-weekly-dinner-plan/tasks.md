@@ -147,13 +147,13 @@ check each shows only its own dinners (quickstart.md scenario 4).
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T031 [US4] Add failing tests to tests/logic/plan.test.ts: `weekView` for a week other than the current one shows only that week's dinners and `isCurrent: false`; dinners in two different weeks do not appear in each other's views (data-model.md "Week" `start`, `days`, `isCurrent`)
+- [X] T031 [US4] Add failing tests to tests/logic/plan.test.ts: `weekView` for a week other than the current one shows only that week's dinners and `isCurrent: false`; dinners in two different weeks do not appear in each other's views (data-model.md "Week" `start`, `days`, `isCurrent`)
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] Make `weekView` in src/logic/plan.ts pass the new tests in tests/logic/plan.test.ts, if T014's code does not already (depends on T031)
-- [ ] T033 [P] [US4] Create src/components/WeekNav.tsx per ui.md "Layout" item 3: "Previous week" and "Next week" buttons around the week label heading (with "(this week)" when current), and a "This week" button shown only when viewing another week
-- [ ] T034 [US4] Update src/App.tsx to keep the viewed week's Monday in state (starting at the current week), change it with `addWeeks(start, ±1)` and reset it to `weekStart(today)`, and render `WeekNav` in place of the heading in src/components/WeekView.tsx (depends on T032, T033)
+- [X] T032 [US4] Make `weekView` in src/logic/plan.ts pass the new tests in tests/logic/plan.test.ts, if T014's code does not already (depends on T031)
+- [X] T033 [P] [US4] Create src/components/WeekNav.tsx per ui.md "Layout" item 3: "Previous week" and "Next week" buttons around the week label heading (with "(this week)" when current), and a "This week" button shown only when viewing another week
+- [X] T034 [US4] Update src/App.tsx to keep the viewed week's Monday in state (starting at the current week), change it with `addWeeks(start, ±1)` and reset it to `weekStart(today)`, and render `WeekNav` in place of the heading in src/components/WeekView.tsx (depends on T032, T033)
 
 **Checkpoint**: quickstart.md scenario 4 passes.
 

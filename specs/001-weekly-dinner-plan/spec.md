@@ -37,6 +37,11 @@
   rename succeeds, when another status message replaces it, or when the rename form it
   belongs to is cancelled (decided by stand-in; reason: smallest change that keeps the
   status area in step with the inline error, and "empty when there is nothing to say").
+- Q: After "This week" is used, that button disappears; where does keyboard focus go, and
+  where does the button sit? → A: Focus moves to the week label heading (focusable only
+  from script, not in the Tab order); the button sits after "Next week" (decided by
+  stand-in; reason: keeps ui.md's "shown only when" wording, announces the new week to
+  screen readers, and keeps the other controls' positions and Tab order stable).
 
 ## User Scenarios & Testing *(mandatory)*
 

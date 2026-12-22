@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { DinnerDialog } from "./components/DinnerDialog";
 import { RecipeSection, nameErrorMessage } from "./components/RecipeSection";
 import { StatusMessage } from "./components/StatusMessage";
+import { WeekNav } from "./components/WeekNav";
 import { WeekView } from "./components/WeekView";
-import { toIsoDate, weekStart } from "./logic/dates";
+import { addWeeks, toIsoDate, weekStart } from "./logic/dates";
 import { clearDinner, setDinner, weekView, type DayView } from "./logic/plan";
 import { activeRecipes, addRecipe } from "./logic/recipes";
 import type { IsoDate, PlannerData, RecipeId } from "./logic/types";
@@ -45,7 +46,7 @@ interface OpenDialog {
 export function App() {
   // Worked out once, so the week shown does not change past midnight (spec.md Edge Cases).
   const [today] = useState<IsoDate>(() => toIsoDate(new Date()));
-  const [start] = useState<IsoDate>(() => weekStart(today));
+  const [start, setStart] = useState<IsoDate>(() => weekStart(today));
   const [data, setData] = useState<PlannerData>(() => initialLoad().data);
   const [status, setStatus] = useState<string | null>(() => {
     const { problem } = initialLoad();
@@ -111,7 +112,18 @@ export function App() {
       </header>
       <main>
         <StatusMessage message={status} />
-        <WeekView week={week} onChoose={(day, button) => setDialog({ day, returnFocus: button })} />
+        <WeekView
+          week={week}
+          onChoose={(day, button) => setDialog({ day, returnFocus: button })}
+          heading={
+            <WeekNav
+              week={week}
+              onPrevious={() => setStart(addWeeks(start, -1))}
+              onNext={() => setStart(addWeeks(start, 1))}
+              onThisWeek={() => setStart(weekStart(today))}
+            />
+          }
+        />
         <RecipeSection recipes={recipes} onAdd={handleAdd} />
       </main>
       {dialog && (
