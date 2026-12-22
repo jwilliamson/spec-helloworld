@@ -42,6 +42,19 @@
   from script, not in the Tab order); the button sits after "Next week" (decided by
   stand-in; reason: keeps ui.md's "shown only when" wording, announces the new week to
   screen readers, and keeps the other controls' positions and Tab order stable).
+- Q: After a recipe is removed and its row disappears, where does keyboard focus go? → A: To
+  the Recipes section heading (focusable only from script, not in the Tab order) (decided by
+  stand-in; reason: same rule as for "This week", least code, and the status area still
+  announces the removal).
+- Q: After "Keep" or Escape in the remove confirmation, where does focus go? → A: Back to
+  that recipe's "Remove" button (decided by stand-in; reason: matches the rule that a
+  dialog returns focus to the control that opened it).
+- Q: After a rename is saved or cancelled, where does focus go? → A: To that recipe's
+  "Rename" button, showing the new name after a save (decided by stand-in; reason: the
+  form's controls disappear, and this returns focus to the control that opened it).
+- Q: Can a second recipe's rename start while one is open? → A: Yes; starting it cancels
+  the open rename the same way as Cancel, and all rows' buttons stay visible (decided by
+  stand-in; reason: smaller change that keeps every control's position and Tab order).
 
 ## User Scenarios & Testing *(mandatory)*
 

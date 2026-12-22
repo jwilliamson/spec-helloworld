@@ -169,14 +169,14 @@ days are cleared (quickstart.md scenario 5).
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T035 [US5] Add failing tests to tests/logic/recipes.test.ts for `renameRecipe`, `upcomingUses` and `removeRecipe` (logic-api.md "Recipes"): renaming applies the same errors as adding plus `"not-found"`, ignores the recipe itself (so a case-only change is allowed), and changes the name everywhere it is used; `upcomingUses` counts dinners on or after `today` only; `removeRecipe` sets `removed: true`, deletes dinners on or after `today` using it, keeps earlier ones, and the recipe no longer appears in `activeRecipes` (data-model.md `Recipe.name`, `Recipe.removed` lifecycle Active → Removed; "Planned dinners" `dinners` removal rule)
+- [X] T035 [US5] Add failing tests to tests/logic/recipes.test.ts for `renameRecipe`, `upcomingUses` and `removeRecipe` (logic-api.md "Recipes"): renaming applies the same errors as adding plus `"not-found"`, ignores the recipe itself (so a case-only change is allowed), and changes the name everywhere it is used; `upcomingUses` counts dinners on or after `today` only; `removeRecipe` sets `removed: true`, deletes dinners on or after `today` using it, keeps earlier ones, and the recipe no longer appears in `activeRecipes` (data-model.md `Recipe.name`, `Recipe.removed` lifecycle Active → Removed; "Planned dinners" `dinners` removal rule)
 
 ### Implementation for User Story 5
 
-- [ ] T036 [US5] Implement `renameRecipe`, `upcomingUses` and `removeRecipe` in src/logic/recipes.ts so tests/logic/recipes.test.ts passes (data-model.md `Recipe.name`, `Recipe.removed`: never set back to `false`) (depends on T035)
-- [ ] T037 [P] [US5] Create src/components/ConfirmDialog.tsx: a native `<dialog>` with the remove message from ui.md "Recipes section" ("<name> is planned on N upcoming days…", with the singular wording when N is 1), "Remove" and "Keep" buttons, focus starting on "Keep", and Escape acting as "Keep"
-- [ ] T038 [US5] Add "Rename <name>" and "Remove <name>" buttons to each row in src/components/RecipeSection.tsx; rename turns the row into a form with an input labelled "New name for <name>", "Save" and "Cancel", the same error messages as adding, and Escape to cancel (ui.md "Recipes section") (depends on T036)
-- [ ] T039 [US5] Connect rename and remove in src/App.tsx: on remove, if `upcomingUses(…, today)` is 0 remove straight away and show "Removed <name>." in the status area; otherwise open `ConfirmDialog` and remove only on "Remove" (depends on T036–T038)
+- [X] T036 [US5] Implement `renameRecipe`, `upcomingUses` and `removeRecipe` in src/logic/recipes.ts so tests/logic/recipes.test.ts passes (data-model.md `Recipe.name`, `Recipe.removed`: never set back to `false`) (depends on T035)
+- [X] T037 [P] [US5] Create src/components/ConfirmDialog.tsx: a native `<dialog>` with the remove message from ui.md "Recipes section" ("<name> is planned on N upcoming days…", with the singular wording when N is 1), "Remove" and "Keep" buttons, focus starting on "Keep", and Escape acting as "Keep"
+- [X] T038 [US5] Add "Rename <name>" and "Remove <name>" buttons to each row in src/components/RecipeSection.tsx; rename turns the row into a form with an input labelled "New name for <name>", "Save" and "Cancel", the same error messages as adding, and Escape to cancel (ui.md "Recipes section") (depends on T036)
+- [X] T039 [US5] Connect rename and remove in src/App.tsx: on remove, if `upcomingUses(…, today)` is 0 remove straight away and show "Removed <name>." in the status area; otherwise open `ConfirmDialog` and remove only on "Remove" (depends on T036–T038)
 
 **Checkpoint**: quickstart.md scenario 5 passes; all user stories work.
 

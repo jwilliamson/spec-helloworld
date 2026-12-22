@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ConfirmDialog } from "./components/ConfirmDialog";
 import { DinnerDialog } from "./components/DinnerDialog";
 import { RecipeSection, nameErrorMessage } from "./components/RecipeSection";
 import { StatusMessage } from "./components/StatusMessage";
@@ -6,8 +7,8 @@ import { WeekNav } from "./components/WeekNav";
 import { WeekView } from "./components/WeekView";
 import { addWeeks, toIsoDate, weekStart } from "./logic/dates";
 import { clearDinner, setDinner, weekView, type DayView } from "./logic/plan";
-import { activeRecipes, addRecipe } from "./logic/recipes";
-import type { IsoDate, PlannerData, RecipeId } from "./logic/types";
+import { activeRecipes, addRecipe, removeRecipe, renameRecipe, upcomingUses } from "./logic/recipes";
+import type { IsoDate, PlannerData, Recipe, RecipeId } from "./logic/types";
 import { STORAGE_KEY, load, save, type LoadResult } from "./storage/storage";
 
 const MESSAGES = {
@@ -43,6 +44,12 @@ interface OpenDialog {
   returnFocus: HTMLButtonElement;
 }
 
+interface PendingRemoval {
+  recipe: Recipe;
+  upcoming: number;
+  returnFocus: HTMLButtonElement;
+}
+
 export function App() {
   // Worked out once, so the week shown does not change past midnight (spec.md Edge Cases).
   const [today] = useState<IsoDate>(() => toIsoDate(new Date()));
@@ -53,6 +60,10 @@ export function App() {
     return problem ? MESSAGES[problem] : null;
   });
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [removal, setRemoval] = useState<PendingRemoval | null>(null);
+  const recipesHeading = useRef<HTMLHeadingElement>(null);
+  // Set by "Remove" just before the dialog closes; a ref, so the close handler sees it at once.
+  const removalConfirmed = useRef(false);
 
   // Another tab saved: show its data, so the most recent change wins (research.md R5).
   useEffect(() => {
@@ -82,6 +93,48 @@ export function App() {
     setStatus(null);
     change(result.value);
     return null;
+  }
+
+  function handleRename(id: RecipeId, name: string): string | null {
+    const result = renameRecipe(data, id, name);
+    if (!result.ok) {
+      // "not-found" only happens if another tab removed it meanwhile; the row then goes away.
+      const message = result.error === "not-found" ? null : nameErrorMessage(result.error, name);
+      if (message) setStatus(message);
+      return message;
+    }
+    setStatus(null);
+    change(result.value);
+    return null;
+  }
+
+  function handleRenameCancel(error: string | null) {
+    if (error !== null && status === error) setStatus(null);
+  }
+
+  function removeNow(recipe: Recipe) {
+    change(removeRecipe(data, recipe.id, today));
+    // The row is gone, so focus moves to the Recipes heading (spec.md Clarifications).
+    recipesHeading.current?.focus();
+  }
+
+  function handleRemove(recipe: Recipe, button: HTMLButtonElement) {
+    const upcoming = upcomingUses(data, recipe.id, today);
+    if (upcoming === 0) {
+      setStatus(`Removed ${recipe.name}.`);
+      removeNow(recipe);
+      return;
+    }
+    removalConfirmed.current = false;
+    setRemoval({ recipe, upcoming, returnFocus: button });
+  }
+
+  /** Called from the confirmation's "close" event, after "Remove", "Keep" or Escape. */
+  function closeRemoval() {
+    if (!removal) return;
+    setRemoval(null);
+    if (removalConfirmed.current) removeNow(removal.recipe);
+    else removal.returnFocus.focus();
   }
 
   /** Called from the dialog's "close" event, once the page is no longer inert. */
@@ -124,7 +177,14 @@ export function App() {
             />
           }
         />
-        <RecipeSection recipes={recipes} onAdd={handleAdd} />
+        <RecipeSection
+          recipes={recipes}
+          headingRef={recipesHeading}
+          onAdd={handleAdd}
+          onRename={handleRename}
+          onRenameCancel={handleRenameCancel}
+          onRemove={handleRemove}
+        />
       </main>
       {dialog && (
         <DinnerDialog
@@ -134,6 +194,16 @@ export function App() {
           onPick={handlePick}
           onClear={handleClear}
           onClose={closeDialog}
+        />
+      )}
+      {removal && (
+        <ConfirmDialog
+          name={removal.recipe.name}
+          upcoming={removal.upcoming}
+          onRemove={() => {
+            removalConfirmed.current = true;
+          }}
+          onClose={closeRemoval}
         />
       )}
     </>

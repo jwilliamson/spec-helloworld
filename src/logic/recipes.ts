@@ -1,4 +1,4 @@
-import type { PlannerData, Recipe, RecipeId, Result } from "./types";
+import type { IsoDate, PlannerData, Recipe, RecipeId, Result } from "./types";
 
 export const MAX_NAME_LENGTH = 100;
 
@@ -35,4 +35,31 @@ export function filterRecipes(recipes: Recipe[], text: string): Recipe[] {
   const needle = text.trim().toLowerCase();
   if (needle === "") return recipes;
   return recipes.filter((r) => r.name.toLowerCase().includes(needle));
+}
+
+/** Only active recipes can be renamed (data-model.md lifecycle). */
+export function renameRecipe(
+  data: PlannerData,
+  id: RecipeId,
+  name: string,
+): Result<PlannerData, NameError | "not-found"> {
+  const recipe = data.recipes.find((r) => r.id === id);
+  if (!recipe || recipe.removed) return { ok: false, error: "not-found" };
+  const checked = checkName(data, name, id);
+  if (!checked.ok) return checked;
+  const recipes = data.recipes.map((r) => (r.id === id ? { ...r, name: checked.value } : r));
+  return { ok: true, value: { ...data, recipes } };
+}
+
+export function upcomingUses(data: PlannerData, id: RecipeId, today: IsoDate): number {
+  return Object.entries(data.dinners).filter(([day, used]) => used === id && day >= today).length;
+}
+
+/** Marks the recipe removed and unplans it from today on; earlier days keep it (FR-012). */
+export function removeRecipe(data: PlannerData, id: RecipeId, today: IsoDate): PlannerData {
+  const recipes = data.recipes.map((r) => (r.id === id ? { ...r, removed: true } : r));
+  const dinners = Object.fromEntries(
+    Object.entries(data.dinners).filter(([day, used]) => used !== id || day < today),
+  );
+  return { recipes, dinners };
 }

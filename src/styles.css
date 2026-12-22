@@ -238,3 +238,11 @@ label {
 .week__nav h2:focus-visible {
   outline-offset: 4px;
 }
+
+.recipes h2:focus-visible {
+  outline-offset: 4px;
+}
+
+.recipes__rename {
+  flex: 1 1 100%;
+}
