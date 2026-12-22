@@ -9,10 +9,13 @@ One page, top to bottom:
 
 1. **Header**: app title "Meal Planner".
 2. **Status area**: an `aria-live="polite"` region for messages (load problems, save
-   failures, validation errors). Empty when there is nothing to say.
-3. **Week navigation**: "Previous week" button, the week label as a heading (e.g.
-   "Mon 21 – Sun 27 Dec 2026", with "(this week)" when current), "Next week" button, and a
-   "This week" button shown only when viewing another week.
+   failures, validation errors). Empty when there is nothing to say. A validation message
+   stays until the next add or rename succeeds, another message replaces it, or the rename
+   form it belongs to is cancelled; other actions do not clear it.
+3. **Week navigation**, in this order: "Previous week" button, the week label as a heading
+   (e.g. "Mon 21 – Sun 27 Dec 2026", with "(this week)" when current), "Next week" button,
+   and a "This week" button, shown only when viewing another week. Using "This week" moves
+   focus to the week heading, which can take focus from script but is not in the Tab order.
 4. **Week view**: seven day cards, Monday to Sunday.
    - ≥ 700px wide: one row of seven columns, all visible without scrolling (SC-003).
    - < 700px wide: one column; the page scrolls vertically; nothing is wider than the
@@ -53,20 +56,28 @@ On close, focus returns to the day card's button.
   its text:
   - "Enter a recipe name."
   - "Recipe names can be up to 100 characters."
-  - "You already have a recipe called "<name>"."
+  - "You already have a recipe called "<name>"." (`<name>` is the text as typed, trimmed,
+    e.g. "chilli" even if the saved recipe is "Chilli")
 
 **Recipe list** (active recipes, sorted by name)
 
 - Each row: the name, a "Rename" button and a "Remove" button, each naming the recipe in
   its accessible name (e.g. "Rename Chilli").
 - **Rename**: the row becomes a form with an input labelled "New name for Chilli", "Save"
-  and "Cancel" buttons. Same error messages as adding. Escape cancels.
+  and "Cancel" buttons. Same error messages as adding. Escape cancels. After Save or
+  Cancel, focus returns to that row's "Rename" button (with the new name after a save).
+  Starting a rename on another row cancels the open one, as Cancel would; every row keeps
+  its buttons throughout.
 - **Remove**:
   - Not planned today or later: removed straight away; status says "Removed Chilli."
   - Planned on N days from today: a confirmation `<dialog>`: "Chilli is planned on N
     upcoming days. Remove it? Those days will become unplanned. Past weeks are not
     changed." When N is 1 the message reads "on 1 upcoming day … That day will become
-    unplanned." Buttons "Remove" and "Keep". Focus starts on "Keep" (FR-012).
+    unplanned." Buttons "Remove" and "Keep". Focus starts on "Keep" (FR-012). "Keep" or
+    Escape closes it and returns focus to that row's "Remove" button.
+  - After a recipe is removed (either way), its row is gone, so focus moves to the
+    "Recipes" section heading, which can take focus from script but is not in the Tab
+    order.
 
 ## Messages in the status area
 
