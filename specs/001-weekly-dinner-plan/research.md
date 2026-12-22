@@ -143,7 +143,9 @@ user chose a date library so later features can build on it.*
 
 - **Decision**: No linter, formatter, CSS framework, router or state library in this
   feature. `tsc --noEmit` (strict) and Vitest are the quality gates. Styling is one plain
-  CSS file using CSS grid (seven columns on wide screens, one column below ~700px).
+  CSS file using CSS grid (seven columns on wide screens, one column below 60em, which is
+  960px at the default text size; first set at ~700px, raised on 2026-12-22 because the
+  cards were then narrower than "Wednesday" and their button).
 - **Rationale**: Principle IV. A single screen does not need routing; React state plus a
   small reducer is enough to manage the data.
 

@@ -102,7 +102,9 @@ label {
   gap: 0.5rem;
 }
 
-@media (min-width: 700px) {
+/* Seven columns only once a card is wider than its longest word ("Wednesday") and its
+   button. In em, so the breakpoint moves with the user's text size. */
+@media (min-width: 60em) {
   .week__days {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
@@ -131,6 +133,16 @@ label {
   background: #0b57d0;
   color: #fff;
   font-size: 0.85rem;
+}
+
+.day__heading,
+.day button {
+  /* Last resort when zoomed or with very large text: wrap, never spill out of the card. */
+  overflow-wrap: anywhere;
+}
+
+.day button {
+  max-width: 100%;
 }
 
 .day__dinner {

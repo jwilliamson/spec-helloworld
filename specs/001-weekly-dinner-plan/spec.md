@@ -61,6 +61,10 @@
   the open rename the same way as Cancel, and all rows' buttons stay visible (decided by
   stand-in, confirmed by the project owner on 2026-12-22; reason: smaller change that
   keeps every control's position and Tab order).
+- Q: From what width are the seven days shown side by side? → A: From 60em (960px at the
+  default text size); below that they stack in one column. At 700px the cards were
+  narrower than "Wednesday" and their button, so text spilled out (decided by the project
+  owner).
 
 ## User Scenarios & Testing *(mandatory)*
 

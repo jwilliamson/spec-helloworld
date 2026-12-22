@@ -17,8 +17,9 @@ One page, top to bottom:
    and a "This week" button, shown only when viewing another week. Using "This week" moves
    focus to the week heading, which can take focus from script but is not in the Tab order.
 4. **Week view**: seven day cards, Monday to Sunday.
-   - ≥ 700px wide: one row of seven columns, all visible without scrolling (SC-003).
-   - < 700px wide: one column; the page scrolls vertically; nothing is wider than the
+   - ≥ 60em wide (960px at the default text size): one row of seven columns, all visible
+     without scrolling (SC-003). Text and buttons always stay inside their day card.
+   - < 60em wide: one column; the page scrolls vertically; nothing is wider than the
      screen (FR-020, SC-007).
 5. **Recipes section**: "Add a recipe" form and the list of active recipes.
 

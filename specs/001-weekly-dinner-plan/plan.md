@@ -130,7 +130,7 @@ src/
 ├── sw.ts                  # Hand-written offline service worker, built to /sw.js (research R1)
 ├── main.tsx               # Mounts <App>; registers BASE_URL + "sw.js" in production builds
 ├── App.tsx                # Holds state, loads/saves via storage, listens for other tabs
-├── styles.css             # Grid layout: 7 columns ≥ 700px, 1 column below
+├── styles.css             # Grid layout: 7 columns ≥ 60em (960px), 1 column below
 ├── logic/                 # Pure business logic, no React/DOM/storage (Principle III)
 │   ├── types.ts
 │   ├── dates.ts
