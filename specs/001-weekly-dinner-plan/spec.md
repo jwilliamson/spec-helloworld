@@ -258,6 +258,8 @@ show the new name; remove a planned recipe and confirm what happens to those day
 
 - One household uses the planner; there are no accounts, sign-in or sharing between people.
 - The plan lives on one device and browser; syncing between devices is out of scope.
+- The planner is opened from a public web address. Its code is public, but household data
+  never leaves the device it was entered on.
 - Only dinner is planned; breakfast, lunch and snacks are out of scope.
 - One dinner (one recipe) per day.
 - A household keeps up to a few hundred recipes (300 is used as the test size).

@@ -149,7 +149,11 @@ user chose a date library so later features can build on it.*
   `https://jwilliamson.github.io/spec-helloworld/`, published by a GitHub Actions workflow
   (`.github/workflows/deploy.yml`) on every push to `main`. The workflow runs `npm ci`,
   the type check, the tests and the build, then publishes `dist/` with
-  `actions/upload-pages-artifact` and `actions/deploy-pages`. The repository
+  `actions/upload-pages-artifact` and `actions/deploy-pages`. The same checks also run on
+  pull requests to `main`, so problems show up before merging (constitution: checks MUST
+  pass before merge), but only a run on `main` that is not a pull request publishes. A
+  manual run is allowed for re-deploying, and also publishes only when started on `main`
+  (constitution v1.1.0: deploy only from `main`). The repository
   `jwilliamson/spec-helloworld` is made **public** so the free GitHub plan can publish it
   (the user's choice).
 - **Base path**: The site lives under `/spec-helloworld/`, not the site root, so

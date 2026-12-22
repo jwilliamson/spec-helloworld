@@ -82,8 +82,8 @@ router, state library, PWA plugin, linter, React Testing Library, jsdom, Playwri
 | III. Test-first business logic | Rules in plain TS modules without React/DOM/storage; Vitest tests first; thin UI | Pass | Pass: dates, recipes and plan modules are pure; storage module takes a `Storage` object so it can be tested with a fake; tasks will put tests before code |
 | IV. Simplicity, justified dependencies | Each dependency has a reason; no speculative abstractions | Pass | Pass: 3 runtime + 6 dev packages, each justified above (date-fns added for future date features, R2); hand-written service worker and validator instead of libraries |
 | V. Keyboard-accessible, labelled UI | Keyboard-only use, visible focus, every field labelled, native elements | Pass | Pass: native `<dialog>`, `<button>`, `<input>` with visible `<label>`s; focus rules in [ui.md](./contracts/ui.md) |
-| Technology Constraints | Single storage module; no server, auth, analytics, third-party calls | Pass | Pass: only `src/storage/` touches localStorage |
-| Quality gates | `tsc --noEmit`, Vitest, keyboard walkthrough before merge | Pass | Pass: quickstart scenarios 7–8 cover keyboard and phone walkthroughs |
+| Technology Constraints (v1.1.0) | Single storage module; no server, auth, analytics, third-party calls; static hosting on GitHub Pages; deploy only by GitHub Actions from `main`; public repo with no secrets committed | Pass | Pass: only `src/storage/` touches localStorage; Pages is static (R9); the deploy job runs only on `main` and never for pull requests (T044); `.gitignore` keeps `node_modules/`, `dist/` and `.env*` out (T001), checked again in T040 |
+| Quality gates (v1.1.0) | `tsc --noEmit`, Vitest, keyboard walkthrough before merge; deploy runs type check and tests and does not publish if either fails | Pass | Pass: quickstart scenarios 7–8 cover keyboard and phone walkthroughs; the workflow runs type check, tests and build in order and the deploy job needs the build job, which also runs on pull requests before merge (T044) |
 
 **Result**: All gates pass before and after design. No violations, so Complexity Tracking
 is empty.
@@ -113,7 +113,8 @@ specs/001-weekly-dinner-plan/
 ```text
 .github/
 └── workflows/
-    └── deploy.yml         # On push to main: typecheck, test, build, publish to GitHub Pages (R9)
+    └── deploy.yml         # Typecheck, test, build on PRs and main; publish to Pages from main only (R9)
+.gitignore                 # node_modules/, dist/, .env*: keeps generated files and secrets out
 index.html                 # Vite entry page
 package.json               # Scripts: dev, build, preview, test, typecheck
 tsconfig.json              # strict: true; covers src/ (except sw.ts), tests/, vite.config.ts

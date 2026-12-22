@@ -66,6 +66,13 @@ Rationale: the app must be usable by everyone in the household, whatever their i
 - Persistence: browser localStorage only, accessed through a single storage module so the rest
   of the code does not call `localStorage` directly.
 - No server code, authentication, analytics or third-party network calls.
+- Hosting: the built app is a static site on GitHub Pages. Static file hosting is not a
+  backend and is allowed under Principle II; nothing hosted may store or receive household
+  data.
+- Deployment MUST happen only through GitHub Actions, only from the `main` branch. Manual
+  uploads and deploys from other branches are not allowed.
+- The repository is public. Code and `specs/` documents are public; household data still
+  never leaves the browser (Principle II). Secrets MUST NOT be committed.
 
 ## Development Workflow & Quality Gates
 
@@ -73,6 +80,8 @@ Rationale: the app must be usable by everyone in the household, whatever their i
 - Each plan MUST include a Constitution Check against Principles I–V and justify any deviation.
 - Before merge, the following MUST pass: `tsc --noEmit`, the full Vitest suite, and a keyboard
   walkthrough of any changed UI confirming focus order and labelled fields.
+- The deploy workflow MUST run the type check and the full Vitest suite before building,
+  and MUST NOT publish if either fails.
 
 ## Governance
 
@@ -85,4 +94,4 @@ Rationale: the app must be usable by everyone in the household, whatever their i
 - Reviews of plans and changes MUST check compliance with these principles; any deviation MUST
   be justified in the plan's Complexity Tracking section.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
+**Version**: 1.1.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-22
