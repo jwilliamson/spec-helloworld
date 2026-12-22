@@ -35,13 +35,8 @@ export function weekView(data: PlannerData, start: IsoDate, today: IsoDate): Wee
     isCurrent: isCurrentWeek(start, today),
     days: weekDays(start).map((date) => {
       const id = data.dinners[date];
-      const name = id === undefined ? undefined : names.get(id);
-      return {
-        date,
-        label: dayLabel(date),
-        isToday: date === today,
-        recipe: id !== undefined && name !== undefined ? { id, name } : null,
-      };
+      const name = id && names.get(id);
+      return { date, label: dayLabel(date), isToday: date === today, recipe: id && name ? { id, name } : null };
     }),
   };
 }

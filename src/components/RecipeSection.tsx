@@ -44,8 +44,8 @@ export function RecipeSection({ recipes, headingRef, onAdd, onRename, onRenameCa
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
-  // After a rename form opens or closes, focus moves once the row has re-rendered.
-  const [focusTarget, setFocusTarget] = useState<{ id: RecipeId; on: "input" | "rename" } | null>(null);
+  // After a rename form closes, focus moves to that row's Rename button once it re-renders.
+  const [focusRename, setFocusRename] = useState<RecipeId | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
   const renameButtons = useRef(new Map<RecipeId, HTMLButtonElement>());
@@ -54,11 +54,10 @@ export function RecipeSection({ recipes, headingRef, onAdd, onRename, onRenameCa
   const renameErrorId = useId();
 
   useLayoutEffect(() => {
-    if (!focusTarget) return;
-    if (focusTarget.on === "input") renameInputRef.current?.focus();
-    else renameButtons.current.get(focusTarget.id)?.focus();
-    setFocusTarget(null);
-  }, [focusTarget]);
+    if (focusRename === null) return;
+    renameButtons.current.get(focusRename)?.focus();
+    setFocusRename(null);
+  }, [focusRename]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -72,13 +71,12 @@ export function RecipeSection({ recipes, headingRef, onAdd, onRename, onRenameCa
     // Starting another rename cancels the open one, the same way as Cancel.
     if (editing) onRenameCancel(editing.error);
     setEditing({ id: recipe.id, text: recipe.name, error: null });
-    setFocusTarget({ id: recipe.id, on: "input" });
   }
 
   function cancelRename() {
     if (!editing) return;
     onRenameCancel(editing.error);
-    setFocusTarget({ id: editing.id, on: "rename" });
+    setFocusRename(editing.id);
     setEditing(null);
   }
 
@@ -91,7 +89,7 @@ export function RecipeSection({ recipes, headingRef, onAdd, onRename, onRenameCa
       renameInputRef.current?.focus();
       return;
     }
-    setFocusTarget({ id: editing.id, on: "rename" });
+    setFocusRename(editing.id);
     setEditing(null);
   }
 
@@ -142,6 +140,7 @@ export function RecipeSection({ recipes, headingRef, onAdd, onRename, onRenameCa
                     <input
                       id={`${renameErrorId}-input`}
                       ref={renameInputRef}
+                      autoFocus
                       type="text"
                       autoComplete="off"
                       value={editing.text}

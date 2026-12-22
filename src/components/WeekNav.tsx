@@ -1,12 +1,15 @@
 import { useRef } from "react";
 import type { WeekView } from "../logic/plan";
-import { weekTitle } from "./WeekView";
 
 interface Props {
   week: WeekView;
   onPrevious: () => void;
   onNext: () => void;
   onThisWeek: () => void;
+}
+
+function weekTitle(week: WeekView): string {
+  return week.isCurrent ? `${week.label} (this week)` : week.label;
 }
 
 /** Week navigation around the week label heading (ui.md "Layout" item 3). */

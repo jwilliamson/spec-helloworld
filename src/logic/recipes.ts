@@ -4,16 +4,14 @@ export const MAX_NAME_LENGTH = 100;
 
 export type NameError = "empty" | "too-long" | "duplicate";
 
-function sameName(a: string, b: string): boolean {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
-}
-
 /** Checks a new name against data-model.md; `ignoreId` is the recipe being renamed. */
 function checkName(data: PlannerData, name: string, ignoreId?: RecipeId): Result<string, NameError> {
   const trimmed = name.trim();
   if (trimmed === "") return { ok: false, error: "empty" };
   if (trimmed.length > MAX_NAME_LENGTH) return { ok: false, error: "too-long" };
-  const clash = data.recipes.some((r) => !r.removed && r.id !== ignoreId && sameName(r.name, trimmed));
+  // Saved names are already trimmed (data-model.md), so only case needs ignoring.
+  const lower = trimmed.toLowerCase();
+  const clash = data.recipes.some((r) => !r.removed && r.id !== ignoreId && r.name.toLowerCase() === lower);
   if (clash) return { ok: false, error: "duplicate" };
   return { ok: true, value: trimmed };
 }

@@ -11,13 +11,9 @@ import {
 } from "date-fns";
 import type { IsoDate } from "./types";
 
+// parseISO reads a date-only IsoDate as local midnight.
 const ISO_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const WEEK = { weekStartsOn: 1 } as const;
-
-/** Reads an IsoDate as local midnight. */
-function parse(day: IsoDate): Date {
-  return parseISO(day);
-}
 
 export function toIsoDate(date: Date): IsoDate {
   return format(date, "yyyy-MM-dd");
@@ -25,40 +21,41 @@ export function toIsoDate(date: Date): IsoDate {
 
 export function isIsoDate(text: string): boolean {
   if (!ISO_PATTERN.test(text)) return false;
-  const date = parse(text);
+  const date = parseISO(text);
   // parseISO rolls nothing over, but check the round trip to reject e.g. 2026-02-30.
   return isValid(date) && toIsoDate(date) === text;
 }
 
 export function weekStart(day: IsoDate): IsoDate {
-  return toIsoDate(startOfWeek(parse(day), WEEK));
+  return toIsoDate(startOfWeek(parseISO(day), WEEK));
 }
 
 export function addWeeks(start: IsoDate, n: number): IsoDate {
-  return toIsoDate(addWeeksFns(parse(start), n));
+  return toIsoDate(addWeeksFns(parseISO(start), n));
 }
 
 export function weekDays(start: IsoDate): IsoDate[] {
-  const monday = parse(start);
+  const monday = parseISO(start);
   return Array.from({ length: 7 }, (_, i) => toIsoDate(addDays(monday, i)));
 }
 
 export function weekLabel(start: IsoDate): string {
-  const first = parse(start);
+  const first = parseISO(start);
   const last = addDays(first, 6);
-  if (first.getFullYear() !== last.getFullYear()) {
-    return `${format(first, "EEE d MMM yyyy")} – ${format(last, "EEE d MMM yyyy")}`;
-  }
-  if (first.getMonth() !== last.getMonth()) {
-    return `${format(first, "EEE d MMM")} – ${format(last, "EEE d MMM yyyy")}`;
-  }
-  return `${format(first, "EEE d")} – ${format(last, "EEE d MMM yyyy")}`;
+  // The start shows only what differs from the end: day, then month, then year.
+  const startFormat =
+    first.getFullYear() !== last.getFullYear()
+      ? "EEE d MMM yyyy"
+      : first.getMonth() !== last.getMonth()
+        ? "EEE d MMM"
+        : "EEE d";
+  return `${format(first, startFormat)} – ${format(last, "EEE d MMM yyyy")}`;
 }
 
 export function dayLabel(day: IsoDate): string {
-  return format(parse(day), "EEEE d MMMM");
+  return format(parseISO(day), "EEEE d MMMM");
 }
 
 export function isCurrentWeek(start: IsoDate, today: IsoDate): boolean {
-  return isSameWeek(parse(start), parse(today), WEEK);
+  return isSameWeek(parseISO(start), parseISO(today), WEEK);
 }

@@ -32,13 +32,6 @@ function loadFromBrowser(): LoadResult {
   return load(store, Date.now);
 }
 
-// Loaded once per page, so React's development double-render cannot write two backups.
-let firstLoad: LoadResult | null = null;
-function initialLoad(): LoadResult {
-  firstLoad ??= loadFromBrowser();
-  return firstLoad;
-}
-
 interface OpenDialog {
   day: DayView;
   returnFocus: HTMLButtonElement;
@@ -54,11 +47,9 @@ export function App() {
   // Worked out once, so the week shown does not change past midnight (spec.md Edge Cases).
   const [today] = useState<IsoDate>(() => toIsoDate(new Date()));
   const [start, setStart] = useState<IsoDate>(() => weekStart(today));
-  const [data, setData] = useState<PlannerData>(() => initialLoad().data);
-  const [status, setStatus] = useState<string | null>(() => {
-    const { problem } = initialLoad();
-    return problem ? MESSAGES[problem] : null;
-  });
+  const [initial] = useState(loadFromBrowser);
+  const [data, setData] = useState<PlannerData>(initial.data);
+  const [status, setStatus] = useState<string | null>(initial.problem && MESSAGES[initial.problem]);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [removal, setRemoval] = useState<PendingRemoval | null>(null);
   const recipesHeading = useRef<HTMLHeadingElement>(null);
