@@ -50,11 +50,11 @@ app shell.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 [P] Create the shared types `IsoDate`, `RecipeId`, `Recipe`, `PlannerData` and `Result` in src/logic/types.ts exactly as in logic-api.md "Shared types" (data-model.md value types `IsoDate`, `RecipeId`; fields `Recipe.id`, `Recipe.name`, `Recipe.removed`)
-- [ ] T007 [P] Write failing tests for every function in logic-api.md "Dates" in tests/logic/dates.test.ts: `toIsoDate`; `isIsoDate` (accepts `2026-12-21`, rejects `2026-02-30`, `2026-2-3`, `2026-12-21T10:00`, empty text); `weekStart` (Monday itself, Sunday → previous Monday); `addWeeks` (±1, across month and year ends, across the UK clock changes on 2026-03-29 and 2026-10-25); `weekDays` (seven dates Monday → Sunday); `weekLabel` (same month, crossing months, crossing years); `dayLabel` (`"Wednesday 23 December"`); `isCurrentWeek`. Run `npm test` and confirm they fail
-- [ ] T008 Implement src/logic/dates.ts with date-fns (`parseISO`, `format`, `isValid`, `startOfWeek` with `weekStartsOn: 1`, `addWeeks`, `addDays`, `isSameWeek`) so all tests in tests/logic/dates.test.ts pass; this is the only file in the project that imports date-fns (research.md R2; data-model.md value type `IsoDate`) (depends on T006, T007)
-- [ ] T009 [P] Create src/components/StatusMessage.tsx: a region with `aria-live="polite"` that shows the message it is given and nothing otherwise (ui.md "Layout" item 2)
-- [ ] T010 Create src/main.tsx that mounts `<App />` into `#root`, and src/App.tsx with the page header "Meal Planner" and `<StatusMessage>` (ui.md "Layout" items 1–2) (depends on T009)
+- [X] T006 [P] Create the shared types `IsoDate`, `RecipeId`, `Recipe`, `PlannerData` and `Result` in src/logic/types.ts exactly as in logic-api.md "Shared types" (data-model.md value types `IsoDate`, `RecipeId`; fields `Recipe.id`, `Recipe.name`, `Recipe.removed`)
+- [X] T007 [P] Write failing tests for every function in logic-api.md "Dates" in tests/logic/dates.test.ts: `toIsoDate`; `isIsoDate` (accepts `2026-12-21`, rejects `2026-02-30`, `2026-2-3`, `2026-12-21T10:00`, empty text); `weekStart` (Monday itself, Sunday → previous Monday); `addWeeks` (±1, across month and year ends, across the UK clock changes on 2026-03-29 and 2026-10-25); `weekDays` (seven dates Monday → Sunday); `weekLabel` (same month, crossing months, crossing years); `dayLabel` (`"Wednesday 23 December"`); `isCurrentWeek`. Run `npm test` and confirm they fail
+- [X] T008 Implement src/logic/dates.ts with date-fns (`parseISO`, `format`, `isValid`, `startOfWeek` with `weekStartsOn: 1`, `addWeeks`, `addDays`, `isSameWeek`) so all tests in tests/logic/dates.test.ts pass; this is the only file in the project that imports date-fns (research.md R2; data-model.md value type `IsoDate`) (depends on T006, T007)
+- [X] T009 [P] Create src/components/StatusMessage.tsx: a region with `aria-live="polite"` that shows the message it is given and nothing otherwise (ui.md "Layout" item 2)
+- [X] T010 Create src/main.tsx that mounts `<App />` into `#root`, and src/App.tsx with the page header "Meal Planner" and `<StatusMessage>` (ui.md "Layout" items 1–2) (depends on T009)
 
 **Checkpoint**: `npm run typecheck` and `npm test` pass; `npm run dev` shows the header.
 
